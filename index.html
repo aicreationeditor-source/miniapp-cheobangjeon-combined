@@ -1,0 +1,8735 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>IdeA Index — AI 미니앱 처방전</title>
+<meta name="author" content="IdeA-index">
+<meta name="license" content="IdeA HTML Kit License">
+<!--
+  IdeA HTML Kit License
+  © 2026 IdeA-index.
+
+  허용
+  - 개인 프로젝트에 사용
+  - 본인 창작물/포트폴리오/데모에 수정 사용
+  - 템플릿을 수정해서 본인 사이트로 배포
+  - 템플릿 내부 DATA를 바꿔서 여러 페이지 제작
+
+  금지
+  - 이 템플릿 라이브러리 전체를 그대로 재판매
+  - 템플릿 DB/UI 구조를 독립 상품으로 재배포
+  - 원본 파일을 거의 그대로 묶어 유료 판매
+  - IdeA-index 크레딧/라이선스 문구를 삭제하고 원작자인 것처럼 배포
+
+  주의
+  - 외부 폰트, 이미지, 스톡, 모델, 플랫폼 사용 시 각 서비스의 라이선스를 별도로 확인하세요.
+
+  ICON NOTE
+  - 기존 이모지 UI 아이콘은 배포 안정성을 위해 로컬 inline SVG 아이콘으로 교체했습니다.
+  - 외부 CDN, 웹폰트, 아이콘 폰트 파일은 사용하지 않습니다.
+-->
+<style>
+  :root{
+    --paper:#E7ECE3;      /* clinical sage paper */
+    --slip:#FBFCF9;       /* prescription slip white */
+    --ink:#213330;        /* pine ink, pen on form */
+    --ink2:#33524C;       /* lighter ink */
+    --muted:#6E7B72;      /* muted gray-green */
+    --line:#CBD4C7;       /* form rule */
+    --seal:#B3402F;       /* rubber-stamp oxblood */
+    --mint:#DCE7D8;       /* selected chip wash */
+    --gold:#B98A2E;       /* difficulty stars */
+    --shadow:0 18px 40px -22px rgba(33,51,48,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(120% 80% at 50% -10%, #EEF2EA 0%, var(--paper) 55%) fixed,
+      var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.55;
+    display:flex;justify-content:center;
+    padding:26px 18px calc(34px + env(safe-area-inset-bottom));
+    min-height:100dvh;
+  }
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,"SF Mono",Consolas,monospace}
+  .stage{width:100%;max-width:540px;margin:auto}
+
+  /* screens */
+  .screen{display:none}
+  .screen.is-active{display:block;animation:fadeUp .5s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  /* ── stamp seal (signature element) ── */
+  .seal{
+    width:104px;height:104px;border-radius:50%;
+    border:2.5px solid var(--seal);
+    color:var(--seal);
+    display:grid;place-content:center;text-align:center;
+    transform:rotate(-9deg);
+    position:relative;
+    opacity:.92;
+  }
+  .seal::before{content:"";position:absolute;inset:7px;border:1px solid var(--seal);border-radius:50%;opacity:.55}
+  .seal .rx{font-family:Georgia,"Times New Roman",serif;font-size:34px;line-height:1;font-weight:700}
+  .seal .lbl{font-size:9px;letter-spacing:3px;margin-top:5px;font-weight:700}
+
+  /* ── intro ── */
+  .intro{text-align:center;padding-top:10px}
+  .intro .seal{margin:0 auto 26px}
+  .eyebrow{font-size:11px;letter-spacing:4px;color:var(--seal);font-weight:700;text-transform:uppercase}
+  .intro h1{
+    font-size:clamp(30px,8.4vw,42px);
+    line-height:1.12;font-weight:800;letter-spacing:-.02em;
+    margin:14px 0 16px;
+  }
+  .intro h1 b{color:var(--seal);font-weight:800}
+  .tagline{color:var(--muted);font-size:15.5px;max-width:23em;margin:0 auto 26px;line-height:1.6}
+  .dose-strip{
+    display:inline-block;font-size:11.5px;letter-spacing:1px;color:var(--ink2);
+    border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);
+    padding:8px 14px;margin-bottom:30px;
+  }
+
+  /* buttons */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;border:none;cursor:pointer;
+    background:var(--ink);color:var(--slip);
+    font:inherit;font-weight:700;font-size:16px;
+    padding:15px 20px;border-radius:12px;
+    transition:transform .12s ease, background .2s ease;
+  }
+  .btn:hover{background:#172622}
+  .btn:active{transform:translateY(1px) scale(.995)}
+  .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+  .btn-ghost:hover{background:#EFF2EA;border-color:var(--muted)}
+  .btn:focus-visible,.opt:focus-visible,.alt:focus-visible,.copy:focus-visible,.btn-back:focus-visible{
+    outline:3px solid rgba(179,64,47,.45);outline-offset:2px
+  }
+
+  /* ── quiz ── */
+  .qbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+  .rxno{font-size:12px;letter-spacing:1.5px;color:var(--muted)}
+  .dots{display:flex;gap:7px}
+  .dots i{width:9px;height:9px;border-radius:50%;background:var(--line);transition:.25s}
+  .dots i.on{background:var(--seal);transform:scale(1.12)}
+  .qhead{margin-bottom:20px;animation:fadeUp .4s both}
+  .qstep{font-size:12px;letter-spacing:2px;color:var(--seal);font-weight:700}
+  .qhead h2{font-size:clamp(21px,5.6vw,26px);font-weight:800;letter-spacing:-.01em;margin-top:7px;line-height:1.25}
+  .opts{display:flex;flex-direction:column;gap:10px;animation:fadeUp .4s both}
+  .opt{
+    width:100%;text-align:left;cursor:pointer;font:inherit;font-weight:600;font-size:16px;
+    background:var(--slip);color:var(--ink);
+    border:1.5px solid var(--line);border-radius:12px;
+    padding:15px 17px;display:flex;align-items:center;gap:12px;
+    transition:border-color .15s, background .15s, transform .1s;
+  }
+  .opt .ic{font-size:19px;line-height:1;width:24px;text-align:center;filter:saturate(.9)}
+  .opt:hover{border-color:var(--ink2)}
+  .opt.is-sel{background:var(--ink);border-color:var(--ink);color:var(--slip)}
+  .opt.is-sel .ic{filter:none}
+  .btn-back{
+    margin-top:22px;background:none;border:none;cursor:pointer;font:inherit;
+    font-size:13px;letter-spacing:1px;color:var(--muted);padding:6px 2px;
+  }
+  .btn-back:hover{color:var(--ink)}
+
+  /* ── result : prescription slip ── */
+  .slip{
+    background:var(--slip);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:26px 22px 24px;
+    position:relative;overflow:hidden;
+    box-shadow:var(--shadow);
+  }
+  .slip::before{ /* top tear line */
+    content:"";position:absolute;left:18px;right:18px;top:13px;
+    border-top:2px dotted var(--line);
+  }
+  .clinic{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-size:11px;letter-spacing:1.5px;color:var(--muted);
+    padding-top:8px;padding-bottom:12px;margin-bottom:14px;
+    border-bottom:1px solid var(--line);
+  }
+  .clinic b{color:var(--ink2);font-weight:700}
+  .chart{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;margin-bottom:6px}
+  .chart .k{color:var(--seal);font-weight:700;letter-spacing:1px;white-space:nowrap}
+  .chart .v{color:var(--ink)}
+  .rxline{display:flex;align-items:center;gap:12px;margin:18px 0 10px}
+  .rxsym{font-family:Georgia,"Times New Roman",serif;font-size:40px;color:var(--seal);line-height:.8;font-weight:700}
+  .rxsym sub{font-size:13px;vertical-align:baseline}
+  .appname{font-size:clamp(22px,6vw,27px);font-weight:800;letter-spacing:-.01em;line-height:1.15}
+  .appname .em{margin-right:6px}
+  .apptype{color:var(--muted);font-size:14.5px;margin-bottom:20px;line-height:1.55}
+
+  .block-h{font-size:11.5px;letter-spacing:2.5px;color:var(--ink2);font-weight:700;
+           padding-bottom:8px;margin-bottom:12px;border-bottom:1px dashed var(--line)}
+  .feat{list-style:none;display:flex;flex-direction:column;gap:9px;margin-bottom:18px}
+  .feat li{display:flex;gap:11px;font-size:15px;align-items:flex-start}
+  .feat .n{color:var(--seal);font-weight:700;min-width:18px;font-size:13px;padding-top:2px}
+  .stars{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+  .stars .s{font-size:16px;letter-spacing:3px;color:var(--gold)}
+  .stars .s .off{color:var(--line)}
+  .stars .d{font-size:12.5px;color:var(--muted);letter-spacing:.5px}
+
+  .compound{position:relative}
+  .code{
+    position:relative;background:#F0F3EC;border:1px solid var(--line);border-radius:11px;
+    padding:15px 15px 16px;font-size:13.5px;line-height:1.6;color:var(--ink);
+    white-space:pre-wrap;word-break:break-word;
+  }
+  .code .q{color:var(--seal);font-weight:700}
+  .copy{
+    position:absolute;top:-6px;right:0;transform:translateY(-100%);
+    background:var(--slip);border:1.5px solid var(--line);border-radius:8px;cursor:pointer;
+    font:inherit;font-weight:700;font-size:11.5px;letter-spacing:.5px;color:var(--ink2);
+    padding:5px 11px;transition:.15s;
+  }
+  .copy:hover{border-color:var(--ink2)}
+  .copy.done{background:var(--seal);border-color:var(--seal);color:#fff}
+
+  /* stamp pressed onto slip */
+  .stamp{
+    position:absolute;right:14px;bottom:74px;
+    width:86px;height:86px;border-radius:50%;
+    border:2.5px solid var(--seal);color:var(--seal);
+    display:grid;place-content:center;text-align:center;
+    transform:rotate(-15deg);opacity:.78;pointer-events:none;
+    animation:press .55s .25s both;
+  }
+  .stamp::before{content:"";position:absolute;inset:6px;border:1px solid var(--seal);border-radius:50%;opacity:.5}
+  .stamp .t1{font-family:Georgia,serif;font-size:20px;font-weight:700;line-height:1}
+  .stamp .t2{font-size:9px;letter-spacing:2px;margin-top:3px;font-weight:700}
+  @keyframes press{0%{opacity:0;transform:rotate(-15deg) scale(1.6)}60%{opacity:.9;transform:rotate(-15deg) scale(.92)}100%{opacity:.78;transform:rotate(-15deg) scale(1)}}
+
+  .alts{margin-top:22px}
+  .alts .lbl{font-size:11.5px;letter-spacing:2px;color:var(--muted);font-weight:700;margin-bottom:10px}
+  .alt-row{display:flex;flex-wrap:wrap;gap:9px}
+  .alt{
+    background:var(--slip);border:1.5px solid var(--line);border-radius:999px;cursor:pointer;
+    font:inherit;font-size:13.5px;font-weight:600;color:var(--ink2);
+    padding:9px 14px;transition:.15s;
+  }
+  .alt:hover{border-color:var(--ink2);color:var(--ink)}
+
+
+  /* ── local inline SVG icons ── */
+  .svg-icon{
+    width:1.08em;height:1.08em;
+    display:block;
+    stroke:currentColor;fill:none;
+    stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+    vector-effect:non-scaling-stroke;
+  }
+  .opt .ic,.appname .em,.alt-ic{
+    display:inline-flex;align-items:center;justify-content:center;
+    flex:0 0 auto;color:currentColor;
+  }
+  .opt .ic{font-size:20px;line-height:1;width:24px;text-align:center;filter:none}
+  .appname .em{font-size:24px;margin-right:8px;color:var(--seal);vertical-align:-.14em}
+  .alt-ic{font-size:15px;margin-right:6px;vertical-align:-.12em}
+  .license-note{
+    margin:22px auto 0;
+    text-align:center;
+    color:var(--muted);
+    font-size:10.5px;
+    letter-spacing:.8px;
+    line-height:1.55;
+    opacity:.82;
+  }
+
+
+  /* ── mode selector ── */
+  .mode-picker{
+    margin:0 auto 22px;
+    background:rgba(251,252,249,.55);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:12px;
+    box-shadow:0 12px 28px -24px rgba(33,51,48,.35);
+  }
+  .mode-title{
+    font-size:11px;
+    letter-spacing:2.5px;
+    color:var(--muted);
+    font-weight:800;
+    margin-bottom:9px;
+  }
+  .mode-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mode-option{
+    border:1.5px solid var(--line);
+    background:var(--slip);
+    color:var(--ink);
+    border-radius:12px;
+    padding:11px 10px;
+    cursor:pointer;
+    font:inherit;
+    text-align:left;
+    transition:.15s;
+  }
+  .mode-option b{display:block;font-size:13.5px;line-height:1.25;margin-bottom:3px}
+  .mode-option span{display:block;font-size:11.5px;color:var(--muted);line-height:1.35}
+  .mode-option.is-sel{background:var(--ink);border-color:var(--ink);color:var(--slip)}
+  .mode-option.is-sel span{color:rgba(251,252,249,.72)}
+  .mode-option:focus-visible{outline:3px solid rgba(179,64,47,.45);outline-offset:2px}
+  .mode-note{font-size:12.5px;color:var(--muted);line-height:1.5;margin:10px 4px 0}
+
+  .footnote{font-size:12px;color:var(--muted);text-align:center;line-height:1.6;margin:24px 4px 22px}
+  .actions{display:flex;gap:10px}
+  .actions .btn{font-size:15px;padding:14px 16px}
+
+  @media (max-width:380px){
+    body{padding:20px 14px}
+    .slip{padding:22px 17px}
+    .stamp{right:8px;bottom:80px;width:74px;height:74px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .screen.is-active,.qhead,.opts,.stamp{animation:none!important}
+    *{transition:none!important}
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+
+  <!-- INTRO -->
+  <section class="screen is-active" id="intro">
+    <div class="intro">
+      <div class="seal"><div><div class="rx">℞</div><div class="lbl">CLINIC</div></div></div>
+      <div class="eyebrow">IdeA Index — 오늘의 미니앱 의원</div>
+      <h1>IdeA Index<br><b>AI 미니앱 처방전</b></h1>
+      <p class="tagline">뭘 만들지 모르는 당신에게,<br>HTML 하나로 되는 작은 앱을 처방해 드립니다.</p>
+      <div class="mode-picker" aria-label="처방 방식 선택">
+        <div class="mode-title mono">처방 방식 선택</div>
+        <div class="mode-row">
+          <button class="mode-option is-sel" type="button" data-mode="loose">
+            <b>느슨한 매칭</b><span>여러 직군 공유 처방도 허용</span>
+          </button>
+          <button class="mode-option" type="button" data-mode="dedicated">
+            <b>직군 전용</b><span>선택한 직군 안에서만 처방</span>
+          </button>
+        </div>
+        <div class="mode-note" id="modeNote">사무·CS·매장처럼 겹치는 불편까지 넓게 잡아 추천합니다.</div>
+      </div>
+      <div class="dose-strip mono">서버 없음 · 가입 없음</div>
+      <button class="btn" id="startBtn">처방 받기 →</button>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="screen" id="quiz">
+    <div class="qbar">
+      <span class="rxno mono" id="rxno">처방 No.----</span>
+      <span class="dots"><i></i><i></i><i></i></span>
+    </div>
+    <div id="qbody"></div>
+    <button class="btn-back mono" id="backBtn">‹ 이전</button>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="result">
+    <div id="rbody"></div>
+    <p class="footnote">거창한 서비스 말고, 오늘 귀찮은 일 하나 줄이는 작은 HTML 앱.<br>증상이 바뀌면 처방도 바뀝니다.</p>
+    <div class="actions">
+      <button class="btn btn-ghost" id="restartBtn">다시 받기</button>
+      <button class="btn" id="shareBtn">처방 복사</button>
+    </div>
+  </section>
+
+  <footer class="license-note">
+    © 2026 IdeA-index · IdeA HTML<br>Kit License · Local inline SVG icons<br>※ 진짜 병원 아님 · 의료 조언 아님 · HTML 앱 추천일 뿐
+  </footer>
+
+</main>
+
+<script>
+/* ───────── data ───────── */
+const JOBS = [
+  {
+    "id": "office",
+    "ic": "folder",
+    "label": "사무 · 행정"
+  },
+  {
+    "id": "cs",
+    "ic": "message-circle",
+    "label": "상담 · CS"
+  },
+  {
+    "id": "marketing",
+    "ic": "megaphone",
+    "label": "마케팅 · SNS"
+  },
+  {
+    "id": "creative",
+    "ic": "palette",
+    "label": "창작 · 디자인"
+  },
+  {
+    "id": "education",
+    "ic": "book-open",
+    "label": "교육 · 강의"
+  },
+  {
+    "id": "business",
+    "ic": "store",
+    "label": "자영업 · 매장"
+  },
+  {
+    "id": "hobby",
+    "ic": "paperclip",
+    "label": "취미 기록러"
+  },
+  {
+    "id": "curious",
+    "ic": "flask",
+    "label": "그냥 뭐든 만들어보고 싶음"
+  },
+  {
+    "id": "dev",
+    "ic": "code",
+    "label": "개발 · 기술"
+  },
+  {
+    "id": "video",
+    "ic": "camera",
+    "label": "영상 · 미디어"
+  },
+  {
+    "id": "health",
+    "ic": "heart-pulse",
+    "label": "건강 · 운동"
+  },
+  {
+    "id": "money",
+    "ic": "wallet",
+    "label": "금융 · 가계부"
+  }
+];
+const PAIN_QUESTIONS_BY_JOB = {
+  "office": "사무·행정에서 요즘 제일 귀찮은 건?",
+  "cs": "상담·CS에서 제일 줄이고 싶은 반복은?",
+  "marketing": "마케팅·SNS에서 지금 제일 막히는 건?",
+  "creative": "창작·디자인 작업에서 제일 귀찮은 건?",
+  "education": "교육·강의 준비에서 제일 손 가는 건?",
+  "business": "매장·자영업에서 제일 놓치기 싫은 건?",
+  "hobby": "취미 기록에서 제일 귀찮거나 아까운 건?",
+  "curious": "지금 만들기 시작한다면 어디가 제일 막막해?",
+  "_default": "요즘 제일 귀찮은 건?",
+  "dev": "개발·기술 작업에서 제일 반복되는 잡일은?",
+  "video": "영상·미디어 만들 때 제일 손 가는 건?",
+  "health": "건강·운동 관리에서 제일 흐지부지되는 건?",
+  "money": "돈 관리에서 제일 새거나 귀찮은 건?"
+};
+const PAINS_BY_JOB = {
+  "office": [
+    {
+      "ic": "repeat",
+      "label": "같은 보고·안내 문구를 매번 다시 씀",
+      "cat": "repeat",
+      "chart": "보고·안내 문구 반복",
+      "id": "office-0"
+    },
+    {
+      "ic": "table",
+      "label": "엑셀·표 정리에 시간이 다 감",
+      "cat": "excel",
+      "chart": "표 정리 노동",
+      "id": "office-1"
+    },
+    {
+      "ic": "swirl",
+      "label": "파일·자료가 폴더마다 흩어짐",
+      "cat": "scattered",
+      "chart": "자료가 흩어짐",
+      "id": "office-2"
+    },
+    {
+      "ic": "search-check",
+      "label": "검토하다 항목 놓칠까 불안함",
+      "cat": "review",
+      "chart": "검토 누락 걱정",
+      "id": "office-3"
+    },
+    {
+      "ic": "clipboard-list",
+      "label": "여기저기서 복붙이 너무 많음",
+      "cat": "paste",
+      "chart": "복붙 반복",
+      "id": "office-4"
+    },
+    {
+      "ic": "archive-box",
+      "label": "정리는 해두는데 다시 안 봄",
+      "cat": "norevisit",
+      "chart": "기록 방치",
+      "id": "office-5"
+    },
+    {
+      "ic": "receipt-text",
+      "label": "회의록·결정사항 정리가 밀림",
+      "cat": "summary",
+      "chart": "회의록 정리 지연",
+      "id": "office-6"
+    },
+    {
+      "ic": "send-mail",
+      "label": "메일 답장·공지문 초안을 매번 새로 씀",
+      "cat": "mail",
+      "chart": "메일 초안 반복",
+      "id": "office-7"
+    },
+    {
+      "ic": "calendar-days",
+      "label": "마감·일정 체크가 자꾸 흩어짐",
+      "cat": "schedule",
+      "chart": "마감 관리 분산",
+      "id": "office-8"
+    },
+    {
+      "ic": "puzzle",
+      "label": "양식은 많은데 어떤 걸 써야 할지 헷갈림",
+      "cat": "template",
+      "chart": "양식 선택 피로",
+      "id": "office-9"
+    },
+    {
+      "ic": "badge-check",
+      "label": "결재·승인 어디까지 됐는지 추적 안 됨",
+      "cat": "approve",
+      "chart": "결재 추적",
+      "id": "office-10"
+    },
+    {
+      "ic": "file-text",
+      "label": "회의록 정리에 시간이 다 감",
+      "cat": "minutes",
+      "chart": "회의록 정리",
+      "id": "office-11"
+    },
+    {
+      "ic": "id-card",
+      "label": "연락처·명함 정보가 흩어져 있음",
+      "cat": "contacts",
+      "chart": "연락처 정리",
+      "id": "office-12"
+    },
+    {
+      "ic": "calendar-days",
+      "label": "여러 일정 취합이 매번 수작업",
+      "cat": "schedule3",
+      "chart": "일정 취합",
+      "id": "office-13"
+    },
+    {
+      "ic": "tag",
+      "label": "파일·문서 이름 규칙 매번 고민",
+      "cat": "naming",
+      "chart": "파일명 규칙",
+      "id": "office-14"
+    }
+  ],
+  "cs": [
+    {
+      "ic": "repeat",
+      "label": "비슷한 안내문을 매번 다시 씀",
+      "cat": "repeat",
+      "chart": "같은 안내 반복",
+      "id": "cs-0"
+    },
+    {
+      "ic": "clipboard-list",
+      "label": "긴 상담 내용을 손으로 요약함",
+      "cat": "summary",
+      "chart": "상담 수동 요약",
+      "id": "cs-1"
+    },
+    {
+      "ic": "archive-box",
+      "label": "케이스 기록이 쌓이는데 다시 안 봄",
+      "cat": "norevisit",
+      "chart": "케이스 방치",
+      "id": "cs-2"
+    },
+    {
+      "ic": "swirl",
+      "label": "응대 문구가 흩어져 바로 못 찾음",
+      "cat": "scattered",
+      "chart": "문구가 흩어짐",
+      "id": "cs-3"
+    },
+    {
+      "ic": "search-check",
+      "label": "확인할 항목이 많아 누락 걱정",
+      "cat": "review",
+      "chart": "확인 누락 걱정",
+      "id": "cs-4"
+    },
+    {
+      "ic": "send-mail",
+      "label": "후속 안내를 처음부터 또 씀",
+      "cat": "mail",
+      "chart": "후속 안내 반복",
+      "id": "cs-5"
+    },
+    {
+      "ic": "shield-alert",
+      "label": "까다로운 케이스를 분류하기 애매함",
+      "cat": "triage",
+      "chart": "케이스 분류 애매",
+      "id": "cs-6"
+    },
+    {
+      "ic": "id-card",
+      "label": "고객 정보·요청사항을 빠르게 구조화하고 싶음",
+      "cat": "form",
+      "chart": "정보 구조화 필요",
+      "id": "cs-7"
+    },
+    {
+      "ic": "book-open",
+      "label": "정책·약관 확인 위치를 매번 찾음",
+      "cat": "policy",
+      "chart": "정책 확인 반복",
+      "id": "cs-8"
+    },
+    {
+      "ic": "thermometer",
+      "label": "상담 톤을 상황별로 조절하기 귀찮음",
+      "cat": "tone",
+      "chart": "톤 조절 피로",
+      "id": "cs-9"
+    },
+    {
+      "ic": "clipboard-list",
+      "label": "어디까지 처리했는지 추적 안 됨",
+      "cat": "escalate",
+      "chart": "처리 추적",
+      "id": "cs-10"
+    },
+    {
+      "ic": "book-open",
+      "label": "같은 질문 FAQ가 흩어져 있음",
+      "cat": "faq2",
+      "chart": "FAQ 정리",
+      "id": "cs-11"
+    },
+    {
+      "ic": "repeat",
+      "label": "상황별 매크로 답변 정리 안 됨",
+      "cat": "macro",
+      "chart": "매크로 답변",
+      "id": "cs-12"
+    },
+    {
+      "ic": "badge-check",
+      "label": "고객 피드백 모으기가 번거로움",
+      "cat": "vocrecord",
+      "chart": "피드백 수집",
+      "id": "cs-13"
+    },
+    {
+      "ic": "send-mail",
+      "label": "인수인계 메모가 자꾸 사라짐",
+      "cat": "shiftlog",
+      "chart": "인수인계",
+      "id": "cs-14"
+    }
+  ],
+  "marketing": [
+    {
+      "ic": "cloud-thought",
+      "label": "게시글 아이디어가 안 떠오름",
+      "cat": "noidea",
+      "chart": "소재 고갈",
+      "id": "marketing-0"
+    },
+    {
+      "ic": "hash",
+      "label": "해시태그 세트를 매번 다시 찾음",
+      "cat": "repeat",
+      "chart": "태그 재검색",
+      "id": "marketing-1"
+    },
+    {
+      "ic": "calendar-days",
+      "label": "올릴 거 까먹고 몰아서 함",
+      "cat": "schedule",
+      "chart": "발행 누락",
+      "id": "marketing-2"
+    },
+    {
+      "ic": "swirl",
+      "label": "콘텐츠·소재가 흩어짐",
+      "cat": "scattered",
+      "chart": "소재가 흩어짐",
+      "id": "marketing-3"
+    },
+    {
+      "ic": "sparkles",
+      "label": "보여줄 예쁜 결과물이 필요함",
+      "cat": "pretty",
+      "chart": "예쁜 결과물 필요",
+      "id": "marketing-4"
+    },
+    {
+      "ic": "repeat",
+      "label": "같은 톤 문구를 매번 새로 씀",
+      "cat": "repeat",
+      "chart": "문구 반복",
+      "id": "marketing-5"
+    },
+    {
+      "ic": "flask",
+      "label": "A/B 문구 후보를 많이 뽑고 싶음",
+      "cat": "variant",
+      "chart": "문구 후보 부족",
+      "id": "marketing-6"
+    },
+    {
+      "ic": "chart-line",
+      "label": "반응 좋았던 글을 다시 분석하기 귀찮음",
+      "cat": "report",
+      "chart": "성과 회고 귀찮음",
+      "id": "marketing-7"
+    },
+    {
+      "ic": "paperclip",
+      "label": "브랜드 톤 가이드를 매번 까먹음",
+      "cat": "tone",
+      "chart": "톤 가이드 분산",
+      "id": "marketing-8"
+    },
+    {
+      "ic": "archive-box",
+      "label": "이벤트·캠페인 자료가 정리가 안 됨",
+      "cat": "campaign",
+      "chart": "캠페인 자료 분산",
+      "id": "marketing-9"
+    },
+    {
+      "ic": "hash",
+      "label": "해시태그 세트 매번 다시 고민",
+      "cat": "hashtag",
+      "chart": "해시태그",
+      "id": "marketing-10"
+    },
+    {
+      "ic": "calendar-days",
+      "label": "콘텐츠 발행 일정 관리 안 됨",
+      "cat": "calendar2",
+      "chart": "발행 일정",
+      "id": "marketing-11"
+    },
+    {
+      "ic": "sliders",
+      "label": "문구 A/B 뭐가 나은지 정리 안 됨",
+      "cat": "abtest",
+      "chart": "A/B 정리",
+      "id": "marketing-12"
+    },
+    {
+      "ic": "tag",
+      "label": "링크·UTM 만들기 번거로움",
+      "cat": "utm",
+      "chart": "UTM 링크",
+      "id": "marketing-13"
+    },
+    {
+      "ic": "id-card",
+      "label": "타겟·톤 잡기가 매번 처음부터",
+      "cat": "persona",
+      "chart": "타겟/톤",
+      "id": "marketing-14"
+    }
+  ],
+  "creative": [
+    {
+      "ic": "swirl",
+      "label": "레퍼런스가 폴더마다 흩어짐",
+      "cat": "scattered",
+      "chart": "레퍼런스 흩어짐",
+      "id": "creative-0"
+    },
+    {
+      "ic": "cloud-thought",
+      "label": "프롬프트가 매번 백지에서 시작",
+      "cat": "noidea",
+      "chart": "프롬프트 백지",
+      "id": "creative-1"
+    },
+    {
+      "ic": "sparkles",
+      "label": "분위기를 한눈에 모으고 싶음",
+      "cat": "pretty",
+      "chart": "무드 정리 필요",
+      "id": "creative-2"
+    },
+    {
+      "ic": "camera",
+      "label": "찍은 사진·영상을 못 찾음",
+      "cat": "asset",
+      "chart": "미디어 미아",
+      "id": "creative-3"
+    },
+    {
+      "ic": "hash",
+      "label": "자주 쓰는 태그·문구를 또 찾음",
+      "cat": "repeat",
+      "chart": "태그 재검색",
+      "id": "creative-4"
+    },
+    {
+      "ic": "archive-box",
+      "label": "작업물 기록이 쌓이는데 안 봄",
+      "cat": "norevisit",
+      "chart": "작업물 방치",
+      "id": "creative-5"
+    },
+    {
+      "ic": "sliders",
+      "label": "스타일·조명·구도 조합이 매번 헷갈림",
+      "cat": "mixer",
+      "chart": "요소 조합 피로",
+      "id": "creative-6"
+    },
+    {
+      "ic": "image",
+      "label": "시안들을 예쁘게 묶어 보여주고 싶음",
+      "cat": "presentation",
+      "chart": "시안 정리 필요",
+      "id": "creative-7"
+    },
+    {
+      "ic": "dna",
+      "label": "캐릭터·세계관 설정을 잃어버림",
+      "cat": "world",
+      "chart": "설정 분산",
+      "id": "creative-8"
+    },
+    {
+      "ic": "broom",
+      "label": "파일명·버전명이 뒤죽박죽임",
+      "cat": "filename",
+      "chart": "버전명 혼란",
+      "id": "creative-9"
+    },
+    {
+      "ic": "palette",
+      "label": "컬러 조합 매번 새로 찾음",
+      "cat": "palette2",
+      "chart": "컬러 조합",
+      "id": "creative-10"
+    },
+    {
+      "ic": "sparkles",
+      "label": "작업물·브랜드 이름 짓기 막막",
+      "cat": "naming2",
+      "chart": "이름 짓기",
+      "id": "creative-11"
+    },
+    {
+      "ic": "image",
+      "label": "레퍼런스·무드 정리가 흩어짐",
+      "cat": "moodboard",
+      "chart": "무드보드",
+      "id": "creative-12"
+    },
+    {
+      "ic": "book-open",
+      "label": "폰트 짝 맞추기 헷갈림",
+      "cat": "font2",
+      "chart": "폰트 페어링",
+      "id": "creative-13"
+    },
+    {
+      "ic": "archive-box",
+      "label": "작업 기록·포트폴리오 정리 안 됨",
+      "cat": "portfolio",
+      "chart": "작업 기록",
+      "id": "creative-14"
+    }
+  ],
+  "education": [
+    {
+      "ic": "pencil-line",
+      "label": "비슷한 문제를 매번 새로 출제",
+      "cat": "repeat",
+      "chart": "출제 반복",
+      "id": "education-0"
+    },
+    {
+      "ic": "swirl",
+      "label": "수업 자료가 폴더마다 흩어짐",
+      "cat": "scattered",
+      "chart": "자료 흩어짐",
+      "id": "education-1"
+    },
+    {
+      "ic": "message-square",
+      "label": "피드백 문구를 매번 다시 씀",
+      "cat": "feedback",
+      "chart": "피드백 반복",
+      "id": "education-2"
+    },
+    {
+      "ic": "cloud-thought",
+      "label": "출제·수업 아이디어가 안 나옴",
+      "cat": "noidea",
+      "chart": "아이디어 고갈",
+      "id": "education-3"
+    },
+    {
+      "ic": "archive-box",
+      "label": "정리해둔 자료를 다시 안 봄",
+      "cat": "norevisit",
+      "chart": "자료 방치",
+      "id": "education-4"
+    },
+    {
+      "ic": "search-check",
+      "label": "채점·검토할 게 많음",
+      "cat": "review",
+      "chart": "채점 부담",
+      "id": "education-5"
+    },
+    {
+      "ic": "ruler",
+      "label": "루브릭·평가기준 정리가 귀찮음",
+      "cat": "rubric",
+      "chart": "평가기준 정리",
+      "id": "education-6"
+    },
+    {
+      "ic": "calendar-days",
+      "label": "차시별 진도·숙제를 놓치기 쉬움",
+      "cat": "schedule",
+      "chart": "진도 관리 부담",
+      "id": "education-7"
+    },
+    {
+      "ic": "receipt-text",
+      "label": "수업 후 요약·공지 작성이 밀림",
+      "cat": "summary",
+      "chart": "수업 요약 지연",
+      "id": "education-8"
+    },
+    {
+      "ic": "dice",
+      "label": "활동·퀴즈를 가볍게 섞고 싶음",
+      "cat": "random",
+      "chart": "활동 랜덤 필요",
+      "id": "education-9"
+    },
+    {
+      "ic": "check-square",
+      "label": "퀴즈·문제 만들기 손 많이 감",
+      "cat": "quizmake",
+      "chart": "퀴즈 제작",
+      "id": "education-10"
+    },
+    {
+      "ic": "clipboard-list",
+      "label": "출석·진도 체크가 종이 신세",
+      "cat": "attendance",
+      "chart": "출석/진도",
+      "id": "education-11"
+    },
+    {
+      "ic": "message-square",
+      "label": "피드백 코멘트 매번 새로 씀",
+      "cat": "feedback2",
+      "chart": "코멘트",
+      "id": "education-12"
+    },
+    {
+      "ic": "book-open",
+      "label": "용어·개념 정리가 흩어짐",
+      "cat": "glossary",
+      "chart": "용어 정리",
+      "id": "education-13"
+    },
+    {
+      "ic": "hourglass",
+      "label": "수업 활동 시간 관리가 번거로움",
+      "cat": "timer2",
+      "chart": "활동 타이머",
+      "id": "education-14"
+    }
+  ],
+  "business": [
+    {
+      "ic": "search-check",
+      "label": "예약·주문을 놓칠까 불안함",
+      "cat": "review",
+      "chart": "주문 누락 걱정",
+      "id": "business-0"
+    },
+    {
+      "ic": "repeat",
+      "label": "응대 문구를 매번 다시 씀",
+      "cat": "repeat",
+      "chart": "응대 반복",
+      "id": "business-1"
+    },
+    {
+      "ic": "archive-box",
+      "label": "재고를 머릿속으로만 셈",
+      "cat": "inventory",
+      "chart": "재고 암산",
+      "id": "business-2"
+    },
+    {
+      "ic": "table",
+      "label": "장부·표 정리가 귀찮음",
+      "cat": "excel",
+      "chart": "장부 정리 노동",
+      "id": "business-3"
+    },
+    {
+      "ic": "swirl",
+      "label": "자료·메모가 흩어짐",
+      "cat": "scattered",
+      "chart": "자료가 흩어짐",
+      "id": "business-4"
+    },
+    {
+      "ic": "send-mail",
+      "label": "후속 안내를 또 새로 씀",
+      "cat": "mail",
+      "chart": "후속 안내 반복",
+      "id": "business-5"
+    },
+    {
+      "ic": "wallet",
+      "label": "가격표·메뉴판 수정이 자주 생김",
+      "cat": "menu",
+      "chart": "메뉴판 수정 반복",
+      "id": "business-6"
+    },
+    {
+      "ic": "chart-line",
+      "label": "매출·인기 품목을 대충 감으로 봄",
+      "cat": "report",
+      "chart": "매출 회고 부족",
+      "id": "business-7"
+    },
+    {
+      "ic": "receipt-text",
+      "label": "영수증·지출 메모가 흩어짐",
+      "cat": "finance",
+      "chart": "지출 기록 분산",
+      "id": "business-8"
+    },
+    {
+      "ic": "gift",
+      "label": "단골·쿠폰·이벤트 관리가 귀찮음",
+      "cat": "customer",
+      "chart": "고객 관리 피로",
+      "id": "business-9"
+    },
+    {
+      "ic": "archive-box",
+      "label": "재고가 머릿속에만 있음",
+      "cat": "invstock",
+      "chart": "재고 파악",
+      "id": "business-10"
+    },
+    {
+      "ic": "calendar-days",
+      "label": "예약·노쇼 관리가 메모장 신세",
+      "cat": "reservation2",
+      "chart": "예약 관리",
+      "id": "business-11"
+    },
+    {
+      "ic": "store",
+      "label": "메뉴·가격표 수정이 번거로움",
+      "cat": "menuprice",
+      "chart": "가격표 수정",
+      "id": "business-12"
+    },
+    {
+      "ic": "clipboard-list",
+      "label": "직원 근무표 짜기가 귀찮음",
+      "cat": "shifts",
+      "chart": "근무표",
+      "id": "business-13"
+    },
+    {
+      "ic": "id-card",
+      "label": "단골·쿠폰 관리가 안 됨",
+      "cat": "regulars",
+      "chart": "단골 관리",
+      "id": "business-14"
+    }
+  ],
+  "hobby": [
+    {
+      "ic": "archive-box",
+      "label": "기록은 하는데 다시 안 봄",
+      "cat": "norevisit",
+      "chart": "기록 방치",
+      "id": "hobby-0"
+    },
+    {
+      "ic": "camera",
+      "label": "사진·영상이 쌓여 못 찾음",
+      "cat": "asset",
+      "chart": "미디어 미아",
+      "id": "hobby-1"
+    },
+    {
+      "ic": "sparkles",
+      "label": "예쁘게 꾸며서 모으고 싶음",
+      "cat": "pretty",
+      "chart": "예쁜 기록 욕구",
+      "id": "hobby-2"
+    },
+    {
+      "ic": "swirl",
+      "label": "레퍼런스·자료가 흩어짐",
+      "cat": "scattered",
+      "chart": "자료 흩어짐",
+      "id": "hobby-3"
+    },
+    {
+      "ic": "dice",
+      "label": "오늘 뭐 할지 정하기 귀찮음",
+      "cat": "random",
+      "chart": "선택 피로",
+      "id": "hobby-4"
+    },
+    {
+      "ic": "mirror",
+      "label": "한 주 돌아보는 카드가 필요함",
+      "cat": "norevisit",
+      "chart": "회고 필요",
+      "id": "hobby-5"
+    },
+    {
+      "ic": "basket",
+      "label": "수집품·취향 목록을 정리하고 싶음",
+      "cat": "collection",
+      "chart": "수집 목록 정리",
+      "id": "hobby-6"
+    },
+    {
+      "ic": "calendar-days",
+      "label": "루틴·챌린지를 이어가기 힘듦",
+      "cat": "routine",
+      "chart": "루틴 유지 어려움",
+      "id": "hobby-7"
+    },
+    {
+      "ic": "image",
+      "label": "내가 만든 걸 갤러리처럼 보고 싶음",
+      "cat": "gallery",
+      "chart": "작품 갤러리 욕구",
+      "id": "hobby-8"
+    },
+    {
+      "ic": "cloud-thought",
+      "label": "취미 아이디어가 자꾸 비슷해짐",
+      "cat": "noidea",
+      "chart": "취미 소재 고갈",
+      "id": "hobby-9"
+    },
+    {
+      "ic": "archive-box",
+      "label": "수집품 목록 관리가 안 됨",
+      "cat": "collection2",
+      "chart": "수집 목록",
+      "id": "hobby-10"
+    },
+    {
+      "ic": "clipboard-list",
+      "label": "볼·읽을 거 쌓인 게 정리 안 됨",
+      "cat": "backlog",
+      "chart": "백로그",
+      "id": "hobby-11"
+    },
+    {
+      "ic": "badge-check",
+      "label": "별점·감상 메모가 흩어짐",
+      "cat": "rating",
+      "chart": "감상 기록",
+      "id": "hobby-12"
+    },
+    {
+      "ic": "flame",
+      "label": "며칠째 했는지 안 보임",
+      "cat": "streak2",
+      "chart": "연속 기록",
+      "id": "hobby-13"
+    },
+    {
+      "ic": "gift",
+      "label": "사고 싶은 거 목록이 흩어짐",
+      "cat": "wishlist2",
+      "chart": "위시리스트",
+      "id": "hobby-14"
+    }
+  ],
+  "curious": [
+    {
+      "ic": "cloud-thought",
+      "label": "뭘 만들지부터 막막함",
+      "cat": "noidea",
+      "chart": "막막함",
+      "id": "curious-0"
+    },
+    {
+      "ic": "swirl",
+      "label": "메모·자료가 흩어져 있음",
+      "cat": "scattered",
+      "chart": "자료가 흩어짐",
+      "id": "curious-1"
+    },
+    {
+      "ic": "clipboard-list",
+      "label": "매번 같은 걸 복붙함",
+      "cat": "paste",
+      "chart": "복붙 반복",
+      "id": "curious-2"
+    },
+    {
+      "ic": "archive-box",
+      "label": "기록은 하는데 다시 안 봄",
+      "cat": "norevisit",
+      "chart": "기록 방치",
+      "id": "curious-3"
+    },
+    {
+      "ic": "dice",
+      "label": "오늘 뭐 할지 정하기 귀찮음",
+      "cat": "random",
+      "chart": "선택 피로",
+      "id": "curious-4"
+    },
+    {
+      "ic": "sparkles",
+      "label": "그냥 귀여운 장난감 하나 갖고 싶음",
+      "cat": "pretty",
+      "chart": "장난감 욕구",
+      "id": "curious-5"
+    },
+    {
+      "ic": "flask",
+      "label": "버튼 누르면 결과가 바뀌는 실험을 하고 싶음",
+      "cat": "toy",
+      "chart": "상호작용 욕구",
+      "id": "curious-6"
+    },
+    {
+      "ic": "puzzle",
+      "label": "내 상황에 맞춰 추천해주는 걸 만들고 싶음",
+      "cat": "recommend",
+      "chart": "맞춤 추천 욕구",
+      "id": "curious-7"
+    },
+    {
+      "ic": "pencil-line",
+      "label": "내가 쓰는 문장을 템플릿으로 만들고 싶음",
+      "cat": "template",
+      "chart": "문장 템플릿 욕구",
+      "id": "curious-8"
+    },
+    {
+      "ic": "folder",
+      "label": "작은 도구들을 한 화면에 모으고 싶음",
+      "cat": "launcher",
+      "chart": "도구 모음 욕구",
+      "id": "curious-9"
+    },
+    {
+      "ic": "dice",
+      "label": "뭐 할지 못 정해서 시간이 감",
+      "cat": "pickrandom",
+      "chart": "랜덤 결정",
+      "id": "curious-10"
+    },
+    {
+      "ic": "calculator",
+      "label": "뭔가 세는 도구가 필요함",
+      "cat": "counter",
+      "chart": "카운터",
+      "id": "curious-11"
+    },
+    {
+      "ic": "sparkles",
+      "label": "이름·아이디어 짓기가 막막",
+      "cat": "namegen",
+      "chart": "이름 생성",
+      "id": "curious-12"
+    },
+    {
+      "ic": "swirl",
+      "label": "결정을 못 내려서 자꾸 미룸",
+      "cat": "decision",
+      "chart": "결정",
+      "id": "curious-13"
+    },
+    {
+      "ic": "flask",
+      "label": "사소한데 매번 검색하는 계산",
+      "cat": "microtool",
+      "chart": "미니 계산",
+      "id": "curious-14"
+    }
+  ],
+  "dev": [
+    {
+      "ic": "sliders",
+      "label": "로컬 환경 세팅·정리가 매번 번거로움",
+      "cat": "envsetup",
+      "chart": "환경 세팅",
+      "id": "dev-0"
+    },
+    {
+      "ic": "repeat",
+      "label": "자주 쓰는 코드·명령어를 또 검색함",
+      "cat": "snippet",
+      "chart": "코드 조각",
+      "id": "dev-1"
+    },
+    {
+      "ic": "hash",
+      "label": "정규식·크론식 만들 때마다 헤맴",
+      "cat": "regex",
+      "chart": "정규식",
+      "id": "dev-2"
+    },
+    {
+      "ic": "database",
+      "label": "API 응답을 눈으로 확인하기 번거로움",
+      "cat": "apitest",
+      "chart": "응답 확인",
+      "id": "dev-3"
+    },
+    {
+      "ic": "table",
+      "label": "JSON·데이터 포맷 정리/비교가 귀찮음",
+      "cat": "jsonfmt",
+      "chart": "JSON 정리",
+      "id": "dev-4"
+    },
+    {
+      "ic": "dice",
+      "label": "테스트용 더미 데이터 만들기 귀찮음",
+      "cat": "dummy",
+      "chart": "더미 데이터",
+      "id": "dev-5"
+    },
+    {
+      "ic": "palette",
+      "label": "컬러·디자인 토큰 값 찾아 헤맴",
+      "cat": "colortoken",
+      "chart": "컬러 토큰",
+      "id": "dev-6"
+    },
+    {
+      "ic": "message-square",
+      "label": "커밋 메시지·PR 문구 매번 고민",
+      "cat": "commitmsg",
+      "chart": "커밋 문구",
+      "id": "dev-7"
+    },
+    {
+      "ic": "book-open",
+      "label": "단축키·문법 까먹어서 또 찾음",
+      "cat": "cheatsheet",
+      "chart": "치트시트",
+      "id": "dev-8"
+    },
+    {
+      "ic": "search-check",
+      "label": "로그에서 원하는 줄 찾기 번거로움",
+      "cat": "logwatch",
+      "chart": "로그 필터",
+      "id": "dev-9"
+    },
+    {
+      "ic": "calendar-days",
+      "label": "배포·작업 스케줄을 기억 못 함",
+      "cat": "cronsched",
+      "chart": "스케줄",
+      "id": "dev-10"
+    },
+    {
+      "ic": "swirl",
+      "label": "인코딩·디코딩·해시 변환이 번거로움",
+      "cat": "encode",
+      "chart": "변환기",
+      "id": "dev-11"
+    },
+    {
+      "ic": "shield-alert",
+      "label": "에러코드·상태코드 의미 또 검색",
+      "cat": "statuscode",
+      "chart": "상태코드",
+      "id": "dev-12"
+    },
+    {
+      "ic": "ruler",
+      "label": "두 텍스트/설정 차이 비교가 귀찮음",
+      "cat": "diffcheck",
+      "chart": "차이 비교",
+      "id": "dev-13"
+    },
+    {
+      "ic": "clipboard-list",
+      "label": "할 일·버그 메모가 여기저기 흩어짐",
+      "cat": "devboard",
+      "chart": "버그 메모",
+      "id": "dev-14"
+    }
+  ],
+  "video": [
+    {
+      "ic": "image",
+      "label": "썸네일 문구·시안을 매번 새로 고민",
+      "cat": "thumb",
+      "chart": "썸네일",
+      "id": "video-0"
+    },
+    {
+      "ic": "file-text",
+      "label": "영상 대본·스크립트 구성이 막막",
+      "cat": "script2",
+      "chart": "대본 구성",
+      "id": "video-1"
+    },
+    {
+      "ic": "flame",
+      "label": "초반 3초 후킹 멘트가 안 떠오름",
+      "cat": "hook",
+      "chart": "후킹 멘트",
+      "id": "video-2"
+    },
+    {
+      "ic": "calendar-days",
+      "label": "타임스탬프·챕터 정리에 손 많이 감",
+      "cat": "timestamp",
+      "chart": "챕터 정리",
+      "id": "video-3"
+    },
+    {
+      "ic": "message-square",
+      "label": "자막 문구 다듬기가 귀찮음",
+      "cat": "caption",
+      "chart": "자막 다듬기",
+      "id": "video-4"
+    },
+    {
+      "ic": "hash",
+      "label": "제목·해시태그 뭐가 좋을지 모름",
+      "cat": "vtitle",
+      "chart": "제목/태그",
+      "id": "video-5"
+    },
+    {
+      "ic": "clipboard-list",
+      "label": "촬영 컷 리스트 정리가 안 됨",
+      "cat": "shotlist",
+      "chart": "컷 리스트",
+      "id": "video-6"
+    },
+    {
+      "ic": "swirl",
+      "label": "장면별 분위기·BGM 메모가 흩어짐",
+      "cat": "bgmnote",
+      "chart": "분위기 메모",
+      "id": "video-7"
+    },
+    {
+      "ic": "check-square",
+      "label": "업로드 전 점검(설명/태그/공개) 누락",
+      "cat": "uploadck",
+      "chart": "업로드 점검",
+      "id": "video-8"
+    },
+    {
+      "ic": "cloud-thought",
+      "label": "다음에 뭐 찍을지 소재가 고갈",
+      "cat": "videa",
+      "chart": "영상 소재",
+      "id": "video-9"
+    },
+    {
+      "ic": "ruler",
+      "label": "플랫폼별 비율·길이가 헷갈림",
+      "cat": "ratio",
+      "chart": "비율 가이드",
+      "id": "video-10"
+    },
+    {
+      "ic": "megaphone",
+      "label": "구독·링크 유도 멘트 매번 고민",
+      "cat": "vcta",
+      "chart": "유도 멘트",
+      "id": "video-11"
+    },
+    {
+      "ic": "archive-box",
+      "label": "시리즈 회차·진행 추적이 안 됨",
+      "cat": "vseries",
+      "chart": "시리즈",
+      "id": "video-12"
+    },
+    {
+      "ic": "calendar-days",
+      "label": "촬영 일정·장소 정리가 번거로움",
+      "cat": "shootcal",
+      "chart": "촬영 일정",
+      "id": "video-13"
+    },
+    {
+      "ic": "badge-check",
+      "label": "영상 피드백 코멘트 모으기 번거로움",
+      "cat": "vreview",
+      "chart": "영상 피드백",
+      "id": "video-14"
+    }
+  ],
+  "health": [
+    {
+      "ic": "chart-line",
+      "label": "오늘 뭐 했는지 운동 기록을 안 함",
+      "cat": "logworkout",
+      "chart": "운동 기록",
+      "id": "health-0"
+    },
+    {
+      "ic": "thermometer",
+      "label": "물·영양제 챙겼는지 자꾸 까먹음",
+      "cat": "water",
+      "chart": "물/영양제",
+      "id": "health-1"
+    },
+    {
+      "ic": "repeat",
+      "label": "운동 루틴 짜기가 막막",
+      "cat": "routine2",
+      "chart": "루틴 짜기",
+      "id": "health-2"
+    },
+    {
+      "ic": "chart-line",
+      "label": "체중·수치 변화 추적이 안 됨",
+      "cat": "metric",
+      "chart": "수치 추적",
+      "id": "health-3"
+    },
+    {
+      "ic": "basket",
+      "label": "식사·식단 기록이 귀찮음",
+      "cat": "meallog",
+      "chart": "식사 기록",
+      "id": "health-4"
+    },
+    {
+      "ic": "dna",
+      "label": "스트레칭·자세 루틴을 까먹음",
+      "cat": "stretch",
+      "chart": "스트레칭",
+      "id": "health-5"
+    },
+    {
+      "ic": "flame",
+      "label": "습관이 며칠째인지 안 보임",
+      "cat": "habit",
+      "chart": "습관 도장",
+      "id": "health-6"
+    },
+    {
+      "ic": "hourglass",
+      "label": "수면·컨디션 메모가 안 남음",
+      "cat": "sleep",
+      "chart": "수면 기록",
+      "id": "health-7"
+    },
+    {
+      "ic": "bell",
+      "label": "운동 인터벌 타이머를 매번 설정",
+      "cat": "timerset",
+      "chart": "인터벌 타이머",
+      "id": "health-8"
+    },
+    {
+      "ic": "badge-check",
+      "label": "목표까지 얼마 남았는지 모름",
+      "cat": "goaltrack",
+      "chart": "목표 추적",
+      "id": "health-9"
+    },
+    {
+      "ic": "shield-alert",
+      "label": "통증·컨디션 패턴 기록이 안 됨",
+      "cat": "injury",
+      "chart": "컨디션 패턴",
+      "id": "health-10"
+    },
+    {
+      "ic": "chart-line",
+      "label": "걸음·활동량 정리가 안 됨",
+      "cat": "walk",
+      "chart": "활동량",
+      "id": "health-11"
+    },
+    {
+      "ic": "calendar-days",
+      "label": "영양제·복용 시간표가 헷갈림",
+      "cat": "supplement",
+      "chart": "복용 시간표",
+      "id": "health-12"
+    },
+    {
+      "ic": "mirror",
+      "label": "기분·스트레스 기록이 흐지부지",
+      "cat": "mood2",
+      "chart": "기분 기록",
+      "id": "health-13"
+    },
+    {
+      "ic": "calendar-days",
+      "label": "주간 운동 계획을 안 세움",
+      "cat": "weekplan",
+      "chart": "주간 계획",
+      "id": "health-14"
+    }
+  ],
+  "money": [
+    {
+      "ic": "wallet",
+      "label": "쓴 돈 기록을 자꾸 빼먹음",
+      "cat": "spend",
+      "chart": "지출 기록",
+      "id": "money-0"
+    },
+    {
+      "ic": "repeat",
+      "label": "구독료가 뭐뭐 나가는지 모름",
+      "cat": "subscription",
+      "chart": "구독 점검",
+      "id": "money-1"
+    },
+    {
+      "ic": "calculator",
+      "label": "이번 달 예산 감이 안 옴",
+      "cat": "budget",
+      "chart": "예산",
+      "id": "money-2"
+    },
+    {
+      "ic": "receipt-text",
+      "label": "더치페이·정산 계산이 귀찮음",
+      "cat": "split",
+      "chart": "정산",
+      "id": "money-3"
+    },
+    {
+      "ic": "calendar-days",
+      "label": "고정지출 빠지는 날을 까먹음",
+      "cat": "fixedcost",
+      "chart": "고정지출",
+      "id": "money-4"
+    },
+    {
+      "ic": "badge-check",
+      "label": "저축·목표까지 얼마 남았나 모름",
+      "cat": "saving",
+      "chart": "저축 목표",
+      "id": "money-5"
+    },
+    {
+      "ic": "receipt-text",
+      "label": "영수증·메모 정리가 안 됨",
+      "cat": "receipt",
+      "chart": "영수증",
+      "id": "money-6"
+    },
+    {
+      "ic": "swirl",
+      "label": "환율·단위 계산을 매번 검색",
+      "cat": "exchange",
+      "chart": "환율 변환",
+      "id": "money-7"
+    },
+    {
+      "ic": "tag",
+      "label": "지출 카테고리 분류가 귀찮음",
+      "cat": "category",
+      "chart": "카테고리",
+      "id": "money-8"
+    },
+    {
+      "ic": "chart-line",
+      "label": "지난달이랑 비교가 안 됨",
+      "cat": "compare2",
+      "chart": "월 비교",
+      "id": "money-9"
+    },
+    {
+      "ic": "chart-line",
+      "label": "월말에 얼마 남을지 모름",
+      "cat": "cashflow",
+      "chart": "월말 잔액",
+      "id": "money-10"
+    },
+    {
+      "ic": "gift",
+      "label": "사고 싶은 거·우선순위 정리 안 됨",
+      "cat": "wishlist",
+      "chart": "위시리스트",
+      "id": "money-11"
+    },
+    {
+      "ic": "calculator",
+      "label": "할부·이자 계산이 헷갈림",
+      "cat": "interest",
+      "chart": "할부/이자",
+      "id": "money-12"
+    },
+    {
+      "ic": "calculator",
+      "label": "팁·세금·할인 계산이 번거로움",
+      "cat": "tipcalc",
+      "chart": "팁/세금",
+      "id": "money-13"
+    },
+    {
+      "ic": "file-text",
+      "label": "이번 달 가계 요약이 없음",
+      "cat": "msummary",
+      "chart": "가계 요약",
+      "id": "money-14"
+    }
+  ]
+};
+const OUTPUTS = [
+  {
+    "id": "text",
+    "ic": "pencil-line",
+    "label": "복사 가능한 문장",
+    "chart": "복사용 문장"
+  },
+  {
+    "id": "card",
+    "ic": "cards",
+    "label": "카드 · 리스트",
+    "chart": "카드/리스트"
+  },
+  {
+    "id": "table",
+    "ic": "calculator",
+    "label": "표 · CSV",
+    "chart": "표/CSV"
+  },
+  {
+    "id": "checklist",
+    "ic": "check-square",
+    "label": "체크리스트",
+    "chart": "체크리스트"
+  },
+  {
+    "id": "image",
+    "ic": "image",
+    "label": "이미지 · PNG",
+    "chart": "이미지/PNG"
+  },
+  {
+    "id": "gallery",
+    "ic": "paperclip",
+    "label": "갤러리 · 보관함",
+    "chart": "갤러리"
+  },
+  {
+    "id": "random",
+    "ic": "dice",
+    "label": "랜덤 추천",
+    "chart": "랜덤 추천"
+  },
+  {
+    "id": "report",
+    "ic": "file-text",
+    "label": "리포트",
+    "chart": "리포트"
+  },
+  {
+    "id": "template",
+    "ic": "puzzle",
+    "label": "템플릿 묶음",
+    "chart": "템플릿"
+  },
+  {
+    "id": "timeline",
+    "ic": "calendar-days",
+    "label": "캘린더 · 타임라인",
+    "chart": "타임라인"
+  },
+  {
+    "id": "audio",
+    "ic": "bell",
+    "label": "소리 · 알림",
+    "chart": "소리/알림"
+  },
+  {
+    "id": "link",
+    "ic": "tag",
+    "label": "QR · 공유링크",
+    "chart": "QR/링크"
+  },
+  {
+    "id": "map",
+    "ic": "map-pin",
+    "label": "지도 · 위치",
+    "chart": "지도/위치"
+  }
+];
+
+/* prescribed apps. dedicated mode: each app belongs to exactly one job */
+/* prescribed apps. jobs/pains/outputs = matching tags */
+const APPS_LOOSE = [
+  {
+    "id": "cs-phrases",
+    "em": "message-circle",
+    "name": "상담 문구 보관소",
+    "diff": 2,
+    "type": "매번 비슷한 안내문을 다시 쓰는 타입입니다.",
+    "feat": [
+      "상황별 문구 저장",
+      "키워드 검색",
+      "복사 버튼",
+      "자주 쓰는 문구 즐겨찾기"
+    ],
+    "prompt": "상담 문구를 카테고리별로 저장하고 검색해서 복사할 수 있는 단일 HTML 앱을 만들어줘. 로컬 저장, 즐겨찾기, 복사 버튼 포함해줘.",
+    "jobs": [
+      "cs",
+      "business",
+      "office"
+    ],
+    "pains": [
+      "repeat",
+      "paste",
+      "tone"
+    ],
+    "outputs": [
+      "text",
+      "card",
+      "template"
+    ]
+  },
+  {
+    "id": "content-seed",
+    "em": "mailbox",
+    "name": "콘텐츠 씨앗 뽑기",
+    "diff": 2,
+    "type": "빈 화면 앞에서 막히는 시간이 아까운 타입입니다.",
+    "feat": [
+      "주제 버튼",
+      "톤 선택",
+      "게시글 형식 선택",
+      "랜덤 조합",
+      "결과 복사"
+    ],
+    "prompt": "주제·톤·게시글 형식을 골라서 랜덤으로 콘텐츠 아이디어를 뽑아주는 단일 HTML 앱을 만들어줘. 결과 복사 가능하게 해줘.",
+    "jobs": [
+      "marketing",
+      "creative",
+      "curious"
+    ],
+    "pains": [
+      "noidea",
+      "random"
+    ],
+    "outputs": [
+      "random",
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "review-panel",
+    "em": "badge-check",
+    "name": "업무 검수 체크패널",
+    "diff": 1,
+    "type": "사람이 눈으로 확인하다 놓치는 걸 줄이고 싶은 타입입니다.",
+    "feat": [
+      "업무별 체크리스트",
+      "누락 항목 표시",
+      "완료율 계산",
+      "오늘 검토 내역 저장"
+    ],
+    "prompt": "업무별 체크리스트를 만들고 완료율을 계산하며 오늘 검토 내역을 로컬 저장하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "office",
+      "business",
+      "cs",
+      "education"
+    ],
+    "pains": [
+      "review"
+    ],
+    "outputs": [
+      "checklist",
+      "report"
+    ]
+  },
+  {
+    "id": "excel-cleaner",
+    "em": "table",
+    "name": "엑셀 정리기",
+    "diff": 3,
+    "type": "표 정리에 시간을 너무 많이 쓰는 타입입니다.",
+    "feat": [
+      "CSV 붙여넣기",
+      "열 정리·정렬",
+      "중복 제거",
+      "CSV 내보내기"
+    ],
+    "prompt": "CSV를 붙여넣으면 열 정리·정렬·중복 제거를 하고 다시 CSV로 내보내는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "office",
+      "business"
+    ],
+    "pains": [
+      "excel",
+      "review",
+      "finance"
+    ],
+    "outputs": [
+      "table",
+      "report"
+    ]
+  },
+  {
+    "id": "filename-fixer",
+    "em": "tag",
+    "name": "파일명 정리기",
+    "diff": 3,
+    "type": "파일 이름이 제각각이라 매번 손보는 타입입니다.",
+    "feat": [
+      "이름 목록 붙여넣기",
+      "규칙(번호·날짜·접두사) 적용",
+      "일괄 변경 미리보기",
+      "결과 목록 복사"
+    ],
+    "prompt": "파일명 목록을 붙여넣으면 규칙(번호·날짜·접두사)에 따라 일괄 변경된 이름을 미리보기로 보여주는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "office",
+      "creative"
+    ],
+    "pains": [
+      "scattered",
+      "excel",
+      "filename",
+      "asset"
+    ],
+    "outputs": [
+      "table",
+      "text"
+    ]
+  },
+  {
+    "id": "case-summary",
+    "em": "receipt-text",
+    "name": "케이스 요약기",
+    "diff": 2,
+    "type": "긴 대화를 매번 손으로 요약 정리하는 타입입니다.",
+    "feat": [
+      "케이스 붙여넣기",
+      "핵심 항목 폼",
+      "카드 저장",
+      "검색"
+    ],
+    "prompt": "상담 케이스를 붙여넣고 핵심 항목(요청·조치·결과)으로 정리해 카드로 저장·검색하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "cs",
+      "office"
+    ],
+    "pains": [
+      "summary",
+      "paste",
+      "norevisit",
+      "form"
+    ],
+    "outputs": [
+      "card",
+      "text",
+      "report"
+    ]
+  },
+  {
+    "id": "followup-gen",
+    "em": "send-mail",
+    "name": "후속 안내문 생성기",
+    "diff": 1,
+    "type": "후속 안내를 매번 처음부터 쓰는 타입입니다.",
+    "feat": [
+      "안내 템플릿",
+      "변수 치환",
+      "톤 선택",
+      "완성문 복사"
+    ],
+    "prompt": "이름·일정 같은 변수를 넣으면 후속 안내문을 완성해 복사하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "cs",
+      "business",
+      "office"
+    ],
+    "pains": [
+      "mail",
+      "repeat",
+      "paste"
+    ],
+    "outputs": [
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "hashtag-vault",
+    "em": "hash",
+    "name": "해시태그 보관소",
+    "diff": 1,
+    "type": "태그 세트를 매번 다시 찾아 헤매는 타입입니다.",
+    "feat": [
+      "주제별 태그 묶음",
+      "한 번에 복사",
+      "검색",
+      "즐겨찾기"
+    ],
+    "prompt": "주제별 해시태그 묶음을 저장하고 한 번에 복사할 수 있는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "marketing",
+      "creative"
+    ],
+    "pains": [
+      "repeat",
+      "scattered"
+    ],
+    "outputs": [
+      "text",
+      "card",
+      "template"
+    ]
+  },
+  {
+    "id": "content-calendar",
+    "em": "calendar-days",
+    "name": "콘텐츠 캘린더",
+    "diff": 3,
+    "type": "올릴 거 까먹고 몰아서 하는 타입입니다.",
+    "feat": [
+      "날짜별 게시 계획",
+      "상태 표시",
+      "메모",
+      "주간 보기"
+    ],
+    "prompt": "날짜별 콘텐츠 게시 계획을 카드로 관리하고 상태(예정·완료)를 표시하는 단일 HTML 앱을 만들어줘. 로컬 저장.",
+    "jobs": [
+      "marketing"
+    ],
+    "pains": [
+      "schedule",
+      "norevisit",
+      "campaign"
+    ],
+    "outputs": [
+      "card",
+      "report",
+      "timeline"
+    ]
+  },
+  {
+    "id": "prompt-mixer",
+    "em": "sliders",
+    "name": "프롬프트 조합기",
+    "diff": 2,
+    "type": "프롬프트를 매번 처음부터 쓰는 타입입니다.",
+    "feat": [
+      "요소 블록",
+      "블록 조합",
+      "랜덤 섞기",
+      "복사"
+    ],
+    "prompt": "주제·스타일·조명 같은 블록을 골라 프롬프트를 조합하고 랜덤 섞기와 복사가 되는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "creative",
+      "marketing",
+      "curious"
+    ],
+    "pains": [
+      "noidea",
+      "repeat",
+      "mixer",
+      "toy"
+    ],
+    "outputs": [
+      "text",
+      "random",
+      "template"
+    ]
+  },
+  {
+    "id": "ref-collector",
+    "em": "database",
+    "name": "레퍼런스 수집함",
+    "diff": 2,
+    "type": "레퍼런스가 여기저기 흩어지는 타입입니다.",
+    "feat": [
+      "이미지·링크·메모 저장",
+      "태그 분류",
+      "갤러리 보기",
+      "검색"
+    ],
+    "prompt": "이미지 URL·링크·메모를 태그와 함께 저장하고 갤러리로 보는 레퍼런스 수집 단일 HTML 앱을 만들어줘. 로컬 저장.",
+    "jobs": [
+      "creative",
+      "hobby",
+      "marketing"
+    ],
+    "pains": [
+      "scattered",
+      "pretty",
+      "asset",
+      "collection"
+    ],
+    "outputs": [
+      "gallery",
+      "card"
+    ]
+  },
+  {
+    "id": "moodboard",
+    "em": "palette",
+    "name": "무드보드 카드함",
+    "diff": 4,
+    "type": "분위기를 한눈에 모아두고 싶은 타입입니다.",
+    "feat": [
+      "색·이미지·키워드 카드",
+      "보드 정렬",
+      "팔레트 메모",
+      "PNG 저장"
+    ],
+    "prompt": "색·이미지·키워드를 카드로 모아 무드보드를 만들고 PNG로 저장하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "creative",
+      "hobby"
+    ],
+    "pains": [
+      "pretty",
+      "scattered",
+      "presentation"
+    ],
+    "outputs": [
+      "gallery",
+      "image"
+    ]
+  },
+  {
+    "id": "quiz-maker",
+    "em": "pencil-line",
+    "name": "문제 출제기",
+    "diff": 3,
+    "type": "비슷한 문제를 매번 새로 짜는 타입입니다.",
+    "feat": [
+      "문제·보기 입력",
+      "시험지 형태 정리",
+      "정답 숨김",
+      "인쇄용 출력"
+    ],
+    "prompt": "문제와 보기를 입력하면 시험지 형태로 정리하고 정답 숨김·인쇄용 보기를 지원하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "education"
+    ],
+    "pains": [
+      "repeat",
+      "noidea",
+      "random"
+    ],
+    "outputs": [
+      "text",
+      "report",
+      "template"
+    ]
+  },
+  {
+    "id": "feedback-gen",
+    "em": "message-square",
+    "name": "피드백 문구 생성기",
+    "diff": 2,
+    "type": "비슷한 피드백을 매번 다시 쓰는 타입입니다.",
+    "feat": [
+      "상황별 문구 템플릿",
+      "이름·항목 치환",
+      "톤 조절",
+      "복사"
+    ],
+    "prompt": "상황별 피드백 문구 템플릿에 이름·항목을 넣어 완성하고 복사하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "education",
+      "cs"
+    ],
+    "pains": [
+      "feedback",
+      "repeat",
+      "tone"
+    ],
+    "outputs": [
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "class-organizer",
+    "em": "book-open",
+    "name": "수업자료 정리기",
+    "diff": 2,
+    "type": "수업 자료가 폴더마다 흩어지는 타입입니다.",
+    "feat": [
+      "차시별 자료 카드",
+      "링크·메모",
+      "진도 표시",
+      "검색"
+    ],
+    "prompt": "차시별 수업 자료(링크·메모·진도)를 카드로 정리하고 검색하는 단일 HTML 앱을 만들어줘. 로컬 저장.",
+    "jobs": [
+      "education"
+    ],
+    "pains": [
+      "scattered",
+      "norevisit",
+      "schedule"
+    ],
+    "outputs": [
+      "card",
+      "report",
+      "timeline"
+    ]
+  },
+  {
+    "id": "order-check",
+    "em": "clipboard-list",
+    "name": "예약·주문 체크리스트",
+    "diff": 2,
+    "type": "예약·주문을 놓치면 큰일 나는 타입입니다.",
+    "feat": [
+      "오늘 주문 목록",
+      "준비 단계 체크",
+      "완료 표시",
+      "일자별 기록"
+    ],
+    "prompt": "오늘의 예약·주문을 목록으로 만들고 준비 단계를 체크하며 일자별로 기록하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "review",
+      "norevisit",
+      "schedule"
+    ],
+    "outputs": [
+      "checklist",
+      "table",
+      "timeline"
+    ]
+  },
+  {
+    "id": "stock-memo",
+    "em": "archive-box",
+    "name": "재고 메모장",
+    "diff": 2,
+    "type": "재고를 머릿속으로만 세는 타입입니다.",
+    "feat": [
+      "품목·수량 입력",
+      "부족분 표시",
+      "빠른 수정",
+      "목록 내보내기"
+    ],
+    "prompt": "품목·수량을 입력해 재고를 관리하고 부족분을 표시하며 목록을 내보내는 단일 HTML 앱을 만들어줘. 로컬 저장.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "inventory",
+      "norevisit",
+      "scattered"
+    ],
+    "outputs": [
+      "table",
+      "card"
+    ]
+  },
+  {
+    "id": "stuff-basket",
+    "em": "basket",
+    "name": "흩어진 자료 바구니",
+    "diff": 1,
+    "type": "메모·사진·링크가 여기저기 흩어지는 타입입니다.",
+    "feat": [
+      "제목·메모·태그·날짜 저장",
+      "카드 보관",
+      "검색·필터",
+      "HTML로 저장"
+    ],
+    "prompt": "제목·메모·태그·날짜를 저장하고 검색·필터할 수 있는 카드형 자료 보관 단일 HTML 앱을 만들어줘. 로컬 저장.",
+    "jobs": [
+      "curious",
+      "office",
+      "hobby",
+      "creative",
+      "business"
+    ],
+    "pains": [
+      "scattered",
+      "launcher"
+    ],
+    "outputs": [
+      "card",
+      "gallery"
+    ]
+  },
+  {
+    "id": "weekly-review",
+    "em": "mirror",
+    "name": "주간 리뷰 카드 생성기",
+    "diff": 2,
+    "type": "기록은 쌓이는데 다시 안 보는 타입입니다.",
+    "feat": [
+      "한 주 항목 입력",
+      "요약 카드 자동 생성",
+      "잘한 일·다음 주 정리",
+      "이미지 저장"
+    ],
+    "prompt": "한 주 동안의 기록을 입력하면 요약 카드(잘한 일·배운 것·다음 주 할 일)로 만들어 이미지로 저장하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "curious",
+      "office",
+      "hobby",
+      "marketing",
+      "education"
+    ],
+    "pains": [
+      "norevisit",
+      "summary",
+      "report"
+    ],
+    "outputs": [
+      "card",
+      "report",
+      "image"
+    ]
+  },
+  {
+    "id": "media-tag",
+    "em": "camera",
+    "name": "사진·영상 태그 보관소",
+    "diff": 2,
+    "type": "찍어둔 건 많은데 못 찾는 타입입니다.",
+    "feat": [
+      "썸네일·태그 저장",
+      "태그 필터",
+      "갤러리 보기",
+      "목록 내보내기"
+    ],
+    "prompt": "사진·영상 썸네일과 태그를 저장하고 태그로 필터해 갤러리로 보는 단일 HTML 앱을 만들어줘. 로컬 저장.",
+    "jobs": [
+      "hobby",
+      "creative",
+      "marketing"
+    ],
+    "pains": [
+      "asset",
+      "scattered",
+      "pretty",
+      "gallery"
+    ],
+    "outputs": [
+      "gallery",
+      "table"
+    ]
+  },
+  {
+    "id": "deco-journal",
+    "em": "paperclip",
+    "name": "다꾸 기록장",
+    "diff": 4,
+    "type": "예쁘게 기록하고 모아보고 싶은 타입입니다.",
+    "feat": [
+      "스티커·색·메모",
+      "날짜별 페이지",
+      "갤러리",
+      "PNG 저장"
+    ],
+    "prompt": "스티커·색·메모로 날짜별 기록 페이지를 꾸미고 갤러리와 PNG 저장을 지원하는 단일 HTML 다꾸 기록장을 만들어줘.",
+    "jobs": [
+      "hobby"
+    ],
+    "pains": [
+      "pretty",
+      "norevisit",
+      "gallery"
+    ],
+    "outputs": [
+      "gallery",
+      "image"
+    ]
+  },
+  {
+    "id": "routine-roll",
+    "em": "slot-machine",
+    "name": "루틴 뽑기",
+    "diff": 2,
+    "type": "뭐 할지 정하는 게 더 귀찮은 타입입니다.",
+    "feat": [
+      "활동 목록 입력",
+      "오늘 루틴 랜덤 뽑기",
+      "체크리스트 관리",
+      "기록"
+    ],
+    "prompt": "활동 목록에서 오늘의 루틴을 랜덤으로 뽑고 체크리스트로 관리하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "hobby",
+      "curious"
+    ],
+    "pains": [
+      "random",
+      "noidea",
+      "routine"
+    ],
+    "outputs": [
+      "random",
+      "checklist"
+    ]
+  },
+  {
+    "id": "random-app",
+    "em": "flask",
+    "name": "랜덤 미니앱 추천기",
+    "diff": 1,
+    "type": "뭘 만들지부터 막막한 타입입니다.",
+    "feat": [
+      "카테고리 버튼",
+      "랜덤 아이디어",
+      "난이도 표시",
+      "AI 첫 문장 제공"
+    ],
+    "prompt": "작은 HTML 앱 아이디어를 랜덤으로 추천하고 난이도와 AI에게 시킬 첫 문장을 보여주는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "curious"
+    ],
+    "pains": [
+      "noidea",
+      "toy",
+      "recommend"
+    ],
+    "outputs": [
+      "random",
+      "text"
+    ]
+  },
+  {
+    "id": "meeting-minutes",
+    "em": "receipt-text",
+    "name": "회의록 압축 노트",
+    "diff": 2,
+    "type": "회의 후 결정사항을 놓치기 싫은 타입입니다.",
+    "feat": [
+      "회의 내용 붙여넣기",
+      "결정·담당·마감 분리",
+      "액션아이템 체크",
+      "요약 복사"
+    ],
+    "prompt": "회의 내용을 붙여넣으면 결정사항·담당자·마감일·액션아이템으로 나누어 정리하고 복사할 수 있는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "office",
+      "education"
+    ],
+    "pains": [
+      "summary",
+      "schedule",
+      "review"
+    ],
+    "outputs": [
+      "report",
+      "checklist",
+      "text"
+    ]
+  },
+  {
+    "id": "mail-kit",
+    "em": "mail",
+    "name": "메일 초안 키트",
+    "diff": 1,
+    "type": "메일 첫 문장을 매번 고민하는 타입입니다.",
+    "feat": [
+      "목적별 메일 템플릿",
+      "받는 사람·날짜 변수",
+      "공손도 선택",
+      "복사"
+    ],
+    "prompt": "목적별 메일 템플릿에 받는 사람·날짜·요청사항을 넣으면 공손한 메일 초안을 만들어 복사하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "office",
+      "cs",
+      "business"
+    ],
+    "pains": [
+      "mail",
+      "repeat",
+      "template"
+    ],
+    "outputs": [
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "deadline-board",
+    "em": "hourglass",
+    "name": "마감 보드",
+    "diff": 2,
+    "type": "마감이 여기저기 흩어지는 타입입니다.",
+    "feat": [
+      "마감일 입력",
+      "D-day 표시",
+      "상태 필터",
+      "오늘 할 일 추출"
+    ],
+    "prompt": "마감일과 할 일을 입력하면 D-day와 상태를 표시하고 오늘 할 일만 뽑아주는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "office",
+      "education",
+      "marketing",
+      "hobby"
+    ],
+    "pains": [
+      "schedule",
+      "routine",
+      "review"
+    ],
+    "outputs": [
+      "timeline",
+      "checklist",
+      "card"
+    ]
+  },
+  {
+    "id": "form-builder-lite",
+    "em": "id-card",
+    "name": "정보 정리 폼 생성기",
+    "diff": 3,
+    "type": "들어온 정보를 같은 모양으로 정리하고 싶은 타입입니다.",
+    "feat": [
+      "필드 직접 추가",
+      "입력 카드 저장",
+      "CSV 내보내기",
+      "검색"
+    ],
+    "prompt": "필드를 직접 추가해 간단한 입력 폼을 만들고, 입력값을 카드와 CSV로 저장하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "cs",
+      "office",
+      "business",
+      "curious"
+    ],
+    "pains": [
+      "form",
+      "template",
+      "paste"
+    ],
+    "outputs": [
+      "table",
+      "card"
+    ]
+  },
+  {
+    "id": "policy-finder",
+    "em": "book-open",
+    "name": "정책 문구 찾기함",
+    "diff": 2,
+    "type": "정책·약관 문구를 매번 찾는 시간이 아까운 타입입니다.",
+    "feat": [
+      "정책 문구 저장",
+      "키워드 검색",
+      "상황 태그",
+      "복사"
+    ],
+    "prompt": "정책·약관·내부 기준 문구를 태그별로 저장하고 검색해서 복사할 수 있는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "cs",
+      "office"
+    ],
+    "pains": [
+      "policy",
+      "scattered",
+      "repeat"
+    ],
+    "outputs": [
+      "text",
+      "card"
+    ]
+  },
+  {
+    "id": "case-triage",
+    "em": "shield-alert",
+    "name": "케이스 분류 도우미",
+    "diff": 2,
+    "type": "어떤 케이스인지 빠르게 라벨링하고 싶은 타입입니다.",
+    "feat": [
+      "증상 버튼",
+      "우선순위 라벨",
+      "필수 확인 항목",
+      "처리 메모"
+    ],
+    "prompt": "고객 케이스를 증상·우선순위·필수 확인 항목으로 분류하고 처리 메모를 남기는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "cs",
+      "business"
+    ],
+    "pains": [
+      "triage",
+      "review",
+      "form"
+    ],
+    "outputs": [
+      "checklist",
+      "card",
+      "report"
+    ]
+  },
+  {
+    "id": "tone-switcher",
+    "em": "thermometer",
+    "name": "톤 변환 문장함",
+    "diff": 2,
+    "type": "같은 말도 상황별 톤으로 바꾸고 싶은 타입입니다.",
+    "feat": [
+      "원문 입력",
+      "친절·단호·간단 톤 선택",
+      "금지 표현 메모",
+      "복사"
+    ],
+    "prompt": "원문을 입력하고 친절·단호·간단 같은 톤을 고르면 문장 후보를 보여주는 단일 HTML 앱을 만들어줘. 금지 표현 메모와 복사 기능 포함.",
+    "jobs": [
+      "cs",
+      "marketing",
+      "education",
+      "business"
+    ],
+    "pains": [
+      "tone",
+      "feedback",
+      "repeat"
+    ],
+    "outputs": [
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "ab-copy-lab",
+    "em": "flask",
+    "name": "A/B 카피 실험실",
+    "diff": 2,
+    "type": "문구 후보를 여러 개 뽑아 비교하고 싶은 타입입니다.",
+    "feat": [
+      "핵심 메시지 입력",
+      "후킹 문구 여러 개",
+      "톤별 후보",
+      "선택 기록"
+    ],
+    "prompt": "핵심 메시지를 입력하면 후킹 문구와 SNS 카피 후보를 여러 개 만들고 선택한 후보를 저장하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "marketing",
+      "creative"
+    ],
+    "pains": [
+      "variant",
+      "noidea",
+      "tone"
+    ],
+    "outputs": [
+      "text",
+      "card",
+      "template"
+    ]
+  },
+  {
+    "id": "campaign-binder",
+    "em": "archive-box",
+    "name": "캠페인 바인더",
+    "diff": 3,
+    "type": "캠페인 자료를 한 장으로 묶고 싶은 타입입니다.",
+    "feat": [
+      "목표·기간·채널 정리",
+      "소재 링크 보관",
+      "발행 상태",
+      "회고 메모"
+    ],
+    "prompt": "캠페인의 목표·기간·채널·소재 링크·발행 상태·회고를 한 화면에서 관리하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "marketing"
+    ],
+    "pains": [
+      "campaign",
+      "schedule",
+      "report",
+      "scattered"
+    ],
+    "outputs": [
+      "timeline",
+      "report",
+      "card"
+    ]
+  },
+  {
+    "id": "insight-recap",
+    "em": "chart-line",
+    "name": "반응 회고 카드",
+    "diff": 2,
+    "type": "잘된 콘텐츠를 그냥 흘려보내기 아까운 타입입니다.",
+    "feat": [
+      "조회·반응 메모",
+      "잘된 포인트",
+      "다음 실험",
+      "카드 저장"
+    ],
+    "prompt": "콘텐츠별 조회수·반응·잘된 포인트·다음 실험을 카드로 기록하고 주간 회고 리포트를 만드는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "marketing",
+      "hobby",
+      "curious"
+    ],
+    "pains": [
+      "report",
+      "norevisit"
+    ],
+    "outputs": [
+      "report",
+      "card"
+    ]
+  },
+  {
+    "id": "asset-board",
+    "em": "image",
+    "name": "시안 보드 정리함",
+    "diff": 3,
+    "type": "시안과 버전을 예쁘게 보여주고 싶은 타입입니다.",
+    "feat": [
+      "이미지 URL·메모 카드",
+      "버전 라벨",
+      "선택 표시",
+      "공유용 보드"
+    ],
+    "prompt": "시안 이미지 URL과 메모를 카드로 정리하고 버전 라벨과 선택 표시를 할 수 있는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "creative"
+    ],
+    "pains": [
+      "presentation",
+      "asset",
+      "filename"
+    ],
+    "outputs": [
+      "gallery",
+      "image",
+      "card"
+    ]
+  },
+  {
+    "id": "world-bible",
+    "em": "dna",
+    "name": "설정 바이블 카드함",
+    "diff": 2,
+    "type": "캐릭터·세계관 설정을 잃어버리기 싫은 타입입니다.",
+    "feat": [
+      "캐릭터 카드",
+      "금지·고정 설정",
+      "소품·톤 태그",
+      "검색"
+    ],
+    "prompt": "캐릭터·세계관 설정을 카드로 저장하고 고정 설정, 금지 설정, 소품 태그를 검색할 수 있는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "creative",
+      "hobby"
+    ],
+    "pains": [
+      "world",
+      "scattered",
+      "norevisit"
+    ],
+    "outputs": [
+      "card",
+      "gallery",
+      "template"
+    ]
+  },
+  {
+    "id": "rubric-maker",
+    "em": "ruler",
+    "name": "루브릭 생성기",
+    "diff": 3,
+    "type": "평가기준을 매번 새로 짜는 타입입니다.",
+    "feat": [
+      "평가 항목 입력",
+      "등급별 기준",
+      "점수 계산",
+      "인쇄용 보기"
+    ],
+    "prompt": "평가 항목과 등급별 기준을 입력하면 루브릭 표를 만들고 점수 계산과 인쇄용 보기를 지원하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "education"
+    ],
+    "pains": [
+      "rubric",
+      "review",
+      "template"
+    ],
+    "outputs": [
+      "table",
+      "report"
+    ]
+  },
+  {
+    "id": "lesson-randomizer",
+    "em": "dice",
+    "name": "수업 활동 뽑기",
+    "diff": 2,
+    "type": "수업 활동을 가볍게 섞고 싶은 타입입니다.",
+    "feat": [
+      "활동 목록",
+      "난이도·시간 태그",
+      "랜덤 뽑기",
+      "수업안에 넣기"
+    ],
+    "prompt": "수업 활동 목록에 난이도와 소요 시간을 붙이고 조건별로 랜덤 뽑기하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "education"
+    ],
+    "pains": [
+      "random",
+      "noidea"
+    ],
+    "outputs": [
+      "random",
+      "card",
+      "template"
+    ]
+  },
+  {
+    "id": "progress-tracker",
+    "em": "calendar-days",
+    "name": "진도·숙제 트래커",
+    "diff": 2,
+    "type": "차시별 진도와 숙제를 놓치기 싫은 타입입니다.",
+    "feat": [
+      "차시 카드",
+      "진도 체크",
+      "숙제 메모",
+      "다음 수업 알림 문구"
+    ],
+    "prompt": "차시별 진도와 숙제를 카드로 관리하고 다음 수업 안내문을 복사할 수 있는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "education"
+    ],
+    "pains": [
+      "schedule",
+      "summary",
+      "mail"
+    ],
+    "outputs": [
+      "timeline",
+      "checklist",
+      "text"
+    ]
+  },
+  {
+    "id": "menu-card",
+    "em": "wallet",
+    "name": "메뉴·가격표 카드기",
+    "diff": 2,
+    "type": "가격표를 자주 고쳐야 하는 타입입니다.",
+    "feat": [
+      "메뉴명·가격 입력",
+      "카테고리 정리",
+      "예쁜 카드 보기",
+      "PNG 저장"
+    ],
+    "prompt": "메뉴명과 가격을 입력하면 카테고리별 가격표 카드로 정리하고 PNG로 저장할 수 있는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "menu",
+      "pretty",
+      "repeat"
+    ],
+    "outputs": [
+      "image",
+      "card",
+      "table"
+    ]
+  },
+  {
+    "id": "sales-recap",
+    "em": "chart-line",
+    "name": "매출 메모 리포트",
+    "diff": 3,
+    "type": "매출 흐름을 감이 아니라 기록으로 보고 싶은 타입입니다.",
+    "feat": [
+      "일자별 매출 입력",
+      "인기 품목 메모",
+      "간단 통계",
+      "주간 리포트"
+    ],
+    "prompt": "일자별 매출과 인기 품목을 입력하면 간단 통계와 주간 리포트를 보여주는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "report",
+      "finance",
+      "excel"
+    ],
+    "outputs": [
+      "report",
+      "table"
+    ]
+  },
+  {
+    "id": "expense-pocket",
+    "em": "receipt-text",
+    "name": "지출 영수증 포켓",
+    "diff": 2,
+    "type": "영수증과 지출 메모가 여기저기 흩어지는 타입입니다.",
+    "feat": [
+      "지출 항목 입력",
+      "카테고리 태그",
+      "월별 합계",
+      "CSV 내보내기"
+    ],
+    "prompt": "지출 항목과 카테고리를 입력해 월별 합계를 보여주고 CSV로 내보내는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "business",
+      "office",
+      "hobby"
+    ],
+    "pains": [
+      "finance",
+      "scattered",
+      "excel"
+    ],
+    "outputs": [
+      "table",
+      "report"
+    ]
+  },
+  {
+    "id": "customer-coupon",
+    "em": "gift",
+    "name": "단골 쿠폰 메모장",
+    "diff": 2,
+    "type": "단골·쿠폰·이벤트를 가볍게 챙기고 싶은 타입입니다.",
+    "feat": [
+      "고객 메모",
+      "쿠폰 상태",
+      "방문 기록",
+      "안내문 복사"
+    ],
+    "prompt": "고객 메모와 쿠폰 상태, 방문 기록을 관리하고 안내문을 복사할 수 있는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "customer",
+      "norevisit",
+      "mail"
+    ],
+    "outputs": [
+      "card",
+      "checklist",
+      "text"
+    ]
+  },
+  {
+    "id": "collection-shelf",
+    "em": "basket",
+    "name": "취향 수집 선반",
+    "diff": 2,
+    "type": "수집품과 취향 목록을 예쁘게 모으고 싶은 타입입니다.",
+    "feat": [
+      "아이템 카드",
+      "별점·태그",
+      "갤러리 보기",
+      "랜덤 추천"
+    ],
+    "prompt": "수집품이나 취향 목록을 카드로 저장하고 별점·태그·갤러리 보기·랜덤 추천을 지원하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "hobby",
+      "curious"
+    ],
+    "pains": [
+      "collection",
+      "pretty",
+      "random"
+    ],
+    "outputs": [
+      "gallery",
+      "card",
+      "random"
+    ]
+  },
+  {
+    "id": "challenge-tracker",
+    "em": "flame",
+    "name": "취미 챌린지 트래커",
+    "diff": 2,
+    "type": "루틴과 챌린지를 작게 이어가고 싶은 타입입니다.",
+    "feat": [
+      "챌린지 목록",
+      "연속일 표시",
+      "오늘 체크",
+      "회고 카드"
+    ],
+    "prompt": "취미 챌린지를 등록하고 오늘 체크, 연속일 표시, 회고 카드를 보여주는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "hobby",
+      "curious"
+    ],
+    "pains": [
+      "routine",
+      "norevisit"
+    ],
+    "outputs": [
+      "checklist",
+      "timeline",
+      "card"
+    ]
+  },
+  {
+    "id": "mini-launcher",
+    "em": "folder",
+    "name": "내 미니앱 런처",
+    "diff": 3,
+    "type": "작은 도구들을 한 화면에 모아두고 싶은 타입입니다.",
+    "feat": [
+      "도구 카드",
+      "링크·설명 저장",
+      "태그 필터",
+      "즐겨찾기"
+    ],
+    "prompt": "내가 만든 작은 HTML 도구들을 카드로 등록하고 링크·설명·태그·즐겨찾기로 관리하는 단일 HTML 런처 앱을 만들어줘.",
+    "jobs": [
+      "curious",
+      "office",
+      "hobby"
+    ],
+    "pains": [
+      "launcher",
+      "scattered",
+      "recommend"
+    ],
+    "outputs": [
+      "card",
+      "gallery"
+    ]
+  },
+  {
+    "id": "recommend-flow",
+    "em": "puzzle",
+    "name": "맞춤 추천 플로우",
+    "diff": 3,
+    "type": "선택지를 누르면 결과가 갈리는 장난감을 만들고 싶은 타입입니다.",
+    "feat": [
+      "질문 단계 만들기",
+      "선택지별 점수",
+      "결과 카드",
+      "데이터 직접 수정"
+    ],
+    "prompt": "질문 단계와 선택지별 점수로 결과 카드를 추천하는 단일 HTML 앱을 만들어줘. 데이터는 JS 배열로 쉽게 수정 가능하게 해줘.",
+    "jobs": [
+      "curious",
+      "marketing",
+      "education"
+    ],
+    "pains": [
+      "recommend",
+      "toy",
+      "noidea"
+    ],
+    "outputs": [
+      "card",
+      "random",
+      "template"
+    ]
+  },
+  {
+    "id": "n-L-habit",
+    "em": "flame",
+    "name": "범용 습관 도장판",
+    "diff": 1,
+    "type": "꾸준함을 눈으로 확인하고 싶은 타입입니다.",
+    "feat": [
+      "여러 습관",
+      "연속 일수",
+      "주간 보기",
+      "원터치 기록"
+    ],
+    "prompt": "여러 습관을 만들어 매일 도장을 찍고 연속 일수를 보여주는 단일 HTML 트래커 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "health",
+      "hobby",
+      "curious"
+    ],
+    "pains": [
+      "habit",
+      "streak2"
+    ],
+    "outputs": [
+      "checklist"
+    ]
+  },
+  {
+    "id": "n-L-color",
+    "em": "palette",
+    "name": "컬러 토큰 팔레트",
+    "diff": 2,
+    "type": "컬러 값을 매번 찾아 쓰는 타입입니다.",
+    "feat": [
+      "베이스 색",
+      "조합 추천",
+      "HEX·RGB 복사",
+      "팔레트 저장"
+    ],
+    "prompt": "기준 색에서 어울리는 조합을 추천하고 HEX·RGB 값을 복사하는 단일 HTML 팔레트 앱을 만들어줘. 저장 갤러리 포함.",
+    "jobs": [
+      "dev",
+      "creative",
+      "marketing"
+    ],
+    "pains": [
+      "colortoken",
+      "palette2"
+    ],
+    "outputs": [
+      "card",
+      "image"
+    ]
+  },
+  {
+    "id": "n-L-log",
+    "em": "search-check",
+    "name": "로그·텍스트 줄 필터기",
+    "diff": 2,
+    "type": "긴 텍스트에서 원하는 줄만 보고 싶은 타입입니다.",
+    "feat": [
+      "텍스트 붙여넣기",
+      "키워드 필터",
+      "하이라이트",
+      "결과 복사"
+    ],
+    "prompt": "긴 로그나 텍스트를 붙여넣고 키워드로 줄을 필터링해 하이라이트하고 결과만 복사하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "dev",
+      "office"
+    ],
+    "pains": [
+      "logwatch"
+    ],
+    "outputs": [
+      "text",
+      "table"
+    ]
+  },
+  {
+    "id": "n-L-cap",
+    "em": "message-square",
+    "name": "자막·문구 다듬기",
+    "diff": 2,
+    "type": "짧은 문구를 다듬는 일이 잦은 타입입니다.",
+    "feat": [
+      "줄별 입력",
+      "길이 경고",
+      "변형 제안",
+      "복사"
+    ],
+    "prompt": "줄별로 문구를 입력하면 길이를 경고하고 다듬은 버전을 정리해 복사하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "video",
+      "marketing",
+      "cs"
+    ],
+    "pains": [
+      "caption"
+    ],
+    "outputs": [
+      "text"
+    ]
+  },
+  {
+    "id": "n-L-walk",
+    "em": "chart-line",
+    "name": "걸음·활동 기록 그래프",
+    "diff": 2,
+    "type": "활동량을 그래프로 보고 싶은 타입입니다.",
+    "feat": [
+      "수치 입력",
+      "주·월 그래프",
+      "목표선",
+      "메모"
+    ],
+    "prompt": "직접 입력한 활동 수치를 주·월 그래프로 보여주고 목표선을 표시하는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "health"
+    ],
+    "pains": [
+      "walk",
+      "logworkout"
+    ],
+    "outputs": [
+      "table",
+      "timeline"
+    ]
+  },
+  {
+    "id": "n-L-split",
+    "em": "receipt-text",
+    "name": "더치페이·정산기(공용)",
+    "diff": 2,
+    "type": "여럿이 나눠 낼 일이 잦은 타입입니다.",
+    "feat": [
+      "인원·금액",
+      "항목 분배",
+      "1인당 금액",
+      "정산 문구"
+    ],
+    "prompt": "인원과 금액을 입력해 항목별로 나누고 1인당 금액과 정산 문구를 만드는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "money",
+      "business",
+      "hobby"
+    ],
+    "pains": [
+      "split",
+      "tipcalc"
+    ],
+    "outputs": [
+      "text",
+      "card"
+    ]
+  },
+  {
+    "id": "n-L-sub",
+    "em": "repeat",
+    "name": "구독료 점검판(공용)",
+    "diff": 2,
+    "type": "매달 빠지는 구독을 놓치는 타입입니다.",
+    "feat": [
+      "구독 목록",
+      "결제일·금액",
+      "월 합계",
+      "임박 표시"
+    ],
+    "prompt": "구독의 결제일과 금액을 등록해 월 합계와 갱신 임박을 보여주는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "money",
+      "office",
+      "curious"
+    ],
+    "pains": [
+      "subscription",
+      "fixedcost"
+    ],
+    "outputs": [
+      "table"
+    ]
+  },
+  {
+    "id": "n-L-roll",
+    "em": "dice",
+    "name": "범용 룰렛·뽑기",
+    "diff": 1,
+    "type": "못 정할 때 뽑아줄 게 필요한 타입입니다.",
+    "feat": [
+      "선택지 입력",
+      "룰렛",
+      "가중치",
+      "결과 기록"
+    ],
+    "prompt": "선택지를 입력해 룰렛으로 하나 뽑아주는 단일 HTML 앱을 만들어줘. 가중치와 결과 기록 포함.",
+    "jobs": [
+      "curious",
+      "marketing",
+      "education",
+      "hobby"
+    ],
+    "pains": [
+      "pickrandom"
+    ],
+    "outputs": [
+      "random"
+    ]
+  },
+  {
+    "id": "n-L-name",
+    "em": "sparkles",
+    "name": "이름·네이밍 생성기(공용)",
+    "diff": 2,
+    "type": "이름·제목이 막힐 때가 많은 타입입니다.",
+    "feat": [
+      "키워드 입력",
+      "랜덤 조합",
+      "저장",
+      "복사"
+    ],
+    "prompt": "키워드로 이름·제목 후보를 랜덤 조합해 보여주고 저장·복사하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "creative",
+      "curious",
+      "video",
+      "marketing"
+    ],
+    "pains": [
+      "namegen",
+      "naming2",
+      "vtitle"
+    ],
+    "outputs": [
+      "random",
+      "text"
+    ]
+  },
+  {
+    "id": "n-L-timer",
+    "em": "hourglass",
+    "name": "집중·인터벌 타이머(공용)",
+    "diff": 2,
+    "type": "시간을 끊어 쓰고 싶은 타입입니다.",
+    "feat": [
+      "작업·휴식 설정",
+      "반복",
+      "소리 알림",
+      "프리셋"
+    ],
+    "prompt": "작업과 휴식 시간을 설정해 반복하는 집중 타이머 단일 HTML 앱을 만들어줘. 소리 알림과 프리셋 저장 포함.",
+    "jobs": [
+      "health",
+      "education",
+      "curious",
+      "dev"
+    ],
+    "pains": [
+      "timerset",
+      "timer2"
+    ],
+    "outputs": [
+      "timeline",
+      "audio"
+    ]
+  },
+  {
+    "id": "n-L-check",
+    "em": "check-square",
+    "name": "체크리스트 메이커(공용)",
+    "diff": 1,
+    "type": "빠짐없이 점검할 목록이 필요한 타입입니다.",
+    "feat": [
+      "항목 추가",
+      "완료율",
+      "템플릿 저장",
+      "복사"
+    ],
+    "prompt": "항목을 추가해 체크리스트를 만들고 완료율을 표시하며 템플릿으로 저장하는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "office",
+      "business",
+      "cs",
+      "education",
+      "curious"
+    ],
+    "pains": [
+      "uploadck",
+      "attendance"
+    ],
+    "outputs": [
+      "checklist"
+    ]
+  },
+  {
+    "id": "n-L-hash",
+    "em": "hash",
+    "name": "해시태그·제목 실험(공용)",
+    "diff": 2,
+    "type": "제목·태그를 매번 고민하는 타입입니다.",
+    "feat": [
+      "제목안 비교",
+      "태그 세트",
+      "글자 수",
+      "복사"
+    ],
+    "prompt": "여러 제목안을 비교하고 해시태그 세트를 관리하며 글자 수를 보여주는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "marketing",
+      "video",
+      "creative"
+    ],
+    "pains": [
+      "hashtag",
+      "vtitle"
+    ],
+    "outputs": [
+      "text",
+      "card"
+    ]
+  },
+  {
+    "id": "n-L-idea",
+    "em": "cloud-thought",
+    "name": "콘텐츠 소재 창고(공용)",
+    "diff": 2,
+    "type": "소재가 자주 마르는 타입입니다.",
+    "feat": [
+      "소재 카드",
+      "상태·태그",
+      "랜덤 추천",
+      "갤러리"
+    ],
+    "prompt": "콘텐츠 소재를 카드로 모아 상태·태그로 관리하고 랜덤으로 추천하는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "marketing",
+      "video",
+      "creative",
+      "curious"
+    ],
+    "pains": [
+      "videa",
+      "noidea"
+    ],
+    "outputs": [
+      "gallery",
+      "card"
+    ]
+  },
+  {
+    "id": "n-L-cal",
+    "em": "calendar-days",
+    "name": "발행·작업 캘린더(공용)",
+    "diff": 2,
+    "type": "일정을 한눈에 못 보는 타입입니다.",
+    "feat": [
+      "일정 배치",
+      "상태 표시",
+      "이번 주 보기",
+      "항목 복사"
+    ],
+    "prompt": "작업·발행 일정을 날짜에 배치해 상태로 관리하고 이번 주를 모아 보는 단일 HTML 캘린더 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "marketing",
+      "video",
+      "office",
+      "education"
+    ],
+    "pains": [
+      "calendar2",
+      "shootcal",
+      "schedule3"
+    ],
+    "outputs": [
+      "timeline",
+      "checklist"
+    ]
+  },
+  {
+    "id": "n-L-cheat",
+    "em": "book-open",
+    "name": "용어·치트시트 사전(공용)",
+    "diff": 1,
+    "type": "자주 까먹는 걸 또 검색하는 타입입니다.",
+    "feat": [
+      "용어·뜻 카드",
+      "태그 검색",
+      "즐겨찾기",
+      "플래시 모드"
+    ],
+    "prompt": "용어와 뜻을 카드로 저장하고 태그로 검색하며 플래시카드로 복습하는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "dev",
+      "education",
+      "creative"
+    ],
+    "pains": [
+      "cheatsheet",
+      "glossary"
+    ],
+    "outputs": [
+      "card"
+    ]
+  },
+  {
+    "id": "n-L-quiz",
+    "em": "check-square",
+    "name": "퀴즈·플래시카드(공용)",
+    "diff": 2,
+    "type": "문제로 만들어 외우고 싶은 타입입니다.",
+    "feat": [
+      "문항 입력",
+      "풀이 모드",
+      "채점",
+      "카드 복습"
+    ],
+    "prompt": "문항을 입력해 퀴즈를 만들고 풀이 모드에서 채점하거나 플래시카드로 복습하는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "education",
+      "curious",
+      "hobby"
+    ],
+    "pains": [
+      "quizmake"
+    ],
+    "outputs": [
+      "card",
+      "checklist"
+    ]
+  },
+  {
+    "id": "n-L-gal",
+    "em": "archive-box",
+    "name": "작업 기록 갤러리(공용)",
+    "diff": 2,
+    "type": "결과물을 남겨 모아두고 싶은 타입입니다.",
+    "feat": [
+      "카드 기록",
+      "날짜·태그",
+      "갤러리",
+      "요약 내보내기"
+    ],
+    "prompt": "작업물을 이미지·메모·태그로 기록해 갤러리로 보고 요약을 내보내는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "creative",
+      "video",
+      "hobby"
+    ],
+    "pains": [
+      "portfolio",
+      "collection2",
+      "vseries"
+    ],
+    "outputs": [
+      "gallery",
+      "report"
+    ]
+  },
+  {
+    "id": "n-L-budget",
+    "em": "calculator",
+    "name": "예산·지출 게이지(공용)",
+    "diff": 2,
+    "type": "예산 감을 잡고 싶은 타입입니다.",
+    "feat": [
+      "예산 설정",
+      "지출 입력",
+      "남은 게이지",
+      "카테고리"
+    ],
+    "prompt": "예산을 정하고 지출을 입력하면 남은 금액을 게이지로 보여주는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "money",
+      "business",
+      "curious"
+    ],
+    "pains": [
+      "budget",
+      "spend"
+    ],
+    "outputs": [
+      "report",
+      "table"
+    ]
+  },
+  {
+    "id": "n-L-conv",
+    "em": "swirl",
+    "name": "환율·단위 변환(공용)",
+    "diff": 2,
+    "type": "변환 계산을 자주 하는 타입입니다.",
+    "feat": [
+      "통화·단위 변환",
+      "인코딩 변환",
+      "즐겨찾기",
+      "복사"
+    ],
+    "prompt": "통화·단위와 base64 같은 변환을 한 화면에서 처리하고 즐겨찾기로 저장하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "money",
+      "dev",
+      "curious"
+    ],
+    "pains": [
+      "exchange",
+      "encode"
+    ],
+    "outputs": [
+      "text"
+    ]
+  },
+  {
+    "id": "n-L-fb",
+    "em": "message-circle",
+    "name": "응대·피드백 문구 서랍(공용)",
+    "diff": 2,
+    "type": "비슷한 답·코멘트를 새로 쓰는 타입입니다.",
+    "feat": [
+      "상황별 문구",
+      "변수 채우기",
+      "즐겨찾기",
+      "복사"
+    ],
+    "prompt": "상황별 응대·피드백 문구를 저장하고 이름 같은 변수를 채워 복사하는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "cs",
+      "education",
+      "office"
+    ],
+    "pains": [
+      "macro",
+      "feedback2"
+    ],
+    "outputs": [
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "n-L-sleep",
+    "em": "mirror",
+    "name": "수면·기분 일지(공용)",
+    "diff": 2,
+    "type": "하루 컨디션을 가볍게 남기고 싶은 타입입니다.",
+    "feat": [
+      "취침·기상",
+      "컨디션 점수",
+      "기분 메모",
+      "주간 보기"
+    ],
+    "prompt": "취침·기상과 컨디션·기분을 날짜별로 기록해 주간으로 모아 보는 단일 HTML 일지 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "health",
+      "hobby",
+      "curious"
+    ],
+    "pains": [
+      "sleep",
+      "mood2"
+    ],
+    "outputs": [
+      "table",
+      "timeline"
+    ]
+  },
+  {
+    "id": "n-L-wish",
+    "em": "gift",
+    "name": "위시리스트 우선순위(공용)",
+    "diff": 1,
+    "type": "사고 싶은 걸 정리하고 싶은 타입입니다.",
+    "feat": [
+      "품목·가격",
+      "우선순위",
+      "총액",
+      "완료 표시"
+    ],
+    "prompt": "사고 싶은 품목을 가격·우선순위와 함께 적고 총액을 보여주는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "money",
+      "hobby",
+      "curious"
+    ],
+    "pains": [
+      "wishlist",
+      "wishlist2"
+    ],
+    "outputs": [
+      "card",
+      "checklist"
+    ]
+  },
+  {
+    "id": "n-L-minutes",
+    "em": "file-text",
+    "name": "회의록·메모 정리(공용)",
+    "diff": 2,
+    "type": "메모를 정리된 형식으로 남기고 싶은 타입입니다.",
+    "feat": [
+      "안건·결정·할 일",
+      "담당 태그",
+      "요약 묶기",
+      "마크다운 복사"
+    ],
+    "prompt": "안건·결정·할 일을 칸을 나눠 입력하면 담당별로 묶어 회의록 형식으로 정리해 복사하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "office",
+      "education",
+      "curious"
+    ],
+    "pains": [
+      "minutes"
+    ],
+    "outputs": [
+      "template",
+      "report"
+    ]
+  },
+  {
+    "id": "n-L-shot",
+    "em": "clipboard-list",
+    "name": "컷·촬영 리스트(공용)",
+    "diff": 1,
+    "type": "찍을 것·할 것을 빠짐없이 챙기고 싶은 타입입니다.",
+    "feat": [
+      "항목·메모",
+      "완료 체크",
+      "장소·일정",
+      "복사"
+    ],
+    "prompt": "촬영 컷이나 할 일을 적고 완료를 체크하며 장소·일정을 메모하는 단일 HTML 리스트 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "video",
+      "creative"
+    ],
+    "pains": [
+      "shotlist",
+      "shootcal"
+    ],
+    "outputs": [
+      "checklist"
+    ]
+  },
+  {
+    "id": "n-L-map",
+    "em": "map-pin",
+    "name": "장소·지도 메모장",
+    "diff": 2,
+    "type": "가본·갈 곳을 메모로 모아두고 싶은 타입입니다.",
+    "feat": [
+      "장소·메모 저장",
+      "태그 분류",
+      "링크 첨부",
+      "목록 보기"
+    ],
+    "prompt": "장소 이름과 메모, 지도 링크를 저장하고 태그로 분류해 목록으로 보는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "hobby",
+      "business",
+      "curious",
+      "video"
+    ],
+    "pains": [
+      "collection2",
+      "shootcal"
+    ],
+    "outputs": [
+      "map",
+      "gallery"
+    ]
+  }
+];
+
+const APPS_DEDICATED = [
+  {
+    "id": "cs-cs-phrases",
+    "em": "message-circle",
+    "name": "CS용 상담 문구 보관소",
+    "diff": 2,
+    "type": "상담 · CS 전용 처방입니다. 매번 비슷한 안내문을 다시 쓰는 타입입니다.",
+    "feat": [
+      "상담 · CS 예시 데이터 프리셋",
+      "상황별 문구 저장",
+      "키워드 검색",
+      "복사 버튼",
+      "자주 쓰는 문구 즐겨찾기"
+    ],
+    "prompt": "상담 기록, 응대 문구, 후속 안내 흐름에 맞춰 바로 쓸 수 있게 상담 문구를 카테고리별로 저장하고 검색해서 복사할 수 있는 단일 HTML 앱을 만들어줘. 로컬 저장, 즐겨찾기, 복사 버튼 포함해줘 만들어줘. 샘플 데이터와 버튼 문구는 상담 · CS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "cs"
+    ],
+    "pains": [
+      "repeat",
+      "paste",
+      "tone"
+    ],
+    "outputs": [
+      "text",
+      "card",
+      "template"
+    ]
+  },
+  {
+    "id": "business-cs-phrases",
+    "em": "message-circle",
+    "name": "매장용 상담 문구 보관소",
+    "diff": 2,
+    "type": "자영업 · 매장 전용 처방입니다. 매번 비슷한 안내문을 다시 쓰는 타입입니다.",
+    "feat": [
+      "자영업 · 매장 예시 데이터 프리셋",
+      "상황별 문구 저장",
+      "키워드 검색",
+      "복사 버튼",
+      "자주 쓰는 문구 즐겨찾기"
+    ],
+    "prompt": "예약, 주문, 재고, 손님 응대 흐름에 맞춰 바로 쓸 수 있게 상담 문구를 카테고리별로 저장하고 검색해서 복사할 수 있는 단일 HTML 앱을 만들어줘. 로컬 저장, 즐겨찾기, 복사 버튼 포함해줘 만들어줘. 샘플 데이터와 버튼 문구는 자영업 · 매장 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "repeat",
+      "paste",
+      "tone"
+    ],
+    "outputs": [
+      "text",
+      "card",
+      "template"
+    ]
+  },
+  {
+    "id": "office-cs-phrases",
+    "em": "message-circle",
+    "name": "사무용 상담 문구 보관소",
+    "diff": 2,
+    "type": "사무 · 행정 전용 처방입니다. 매번 비슷한 안내문을 다시 쓰는 타입입니다.",
+    "feat": [
+      "사무 · 행정 예시 데이터 프리셋",
+      "상황별 문구 저장",
+      "키워드 검색",
+      "복사 버튼",
+      "자주 쓰는 문구 즐겨찾기"
+    ],
+    "prompt": "보고, 회의, 파일, 표 정리 흐름에 맞춰 바로 쓸 수 있게 상담 문구를 카테고리별로 저장하고 검색해서 복사할 수 있는 단일 HTML 앱을 만들어줘. 로컬 저장, 즐겨찾기, 복사 버튼 포함해줘 만들어줘. 샘플 데이터와 버튼 문구는 사무 · 행정 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "office"
+    ],
+    "pains": [
+      "repeat",
+      "paste",
+      "tone"
+    ],
+    "outputs": [
+      "text",
+      "card",
+      "template"
+    ]
+  },
+  {
+    "id": "marketing-content-seed",
+    "em": "mailbox",
+    "name": "마케팅용 콘텐츠 씨앗 뽑기",
+    "diff": 2,
+    "type": "마케팅 · SNS 전용 처방입니다. 빈 화면 앞에서 막히는 시간이 아까운 타입입니다.",
+    "feat": [
+      "마케팅 · SNS 예시 데이터 프리셋",
+      "주제 버튼",
+      "톤 선택",
+      "게시글 형식 선택",
+      "랜덤 조합"
+    ],
+    "prompt": "게시물 소재, 발행 일정, 반응 회고 흐름에 맞춰 바로 쓸 수 있게 주제·톤·게시글 형식을 골라서 랜덤으로 콘텐츠 아이디어를 뽑아주는 단일 HTML 앱을 만들어줘. 결과 복사 가능하게 해줘 만들어줘. 샘플 데이터와 버튼 문구는 마케팅 · SNS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "marketing"
+    ],
+    "pains": [
+      "noidea",
+      "random"
+    ],
+    "outputs": [
+      "random",
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "creative-content-seed",
+    "em": "mailbox",
+    "name": "창작용 콘텐츠 씨앗 뽑기",
+    "diff": 2,
+    "type": "창작 · 디자인 전용 처방입니다. 빈 화면 앞에서 막히는 시간이 아까운 타입입니다.",
+    "feat": [
+      "창작 · 디자인 예시 데이터 프리셋",
+      "주제 버튼",
+      "톤 선택",
+      "게시글 형식 선택",
+      "랜덤 조합"
+    ],
+    "prompt": "레퍼런스, 프롬프트, 작업물 정리 흐름에 맞춰 바로 쓸 수 있게 주제·톤·게시글 형식을 골라서 랜덤으로 콘텐츠 아이디어를 뽑아주는 단일 HTML 앱을 만들어줘. 결과 복사 가능하게 해줘 만들어줘. 샘플 데이터와 버튼 문구는 창작 · 디자인 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "creative"
+    ],
+    "pains": [
+      "noidea",
+      "random"
+    ],
+    "outputs": [
+      "random",
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "curious-content-seed",
+    "em": "mailbox",
+    "name": "입문용 콘텐츠 씨앗 뽑기",
+    "diff": 2,
+    "type": "그냥 뭐든 만들어보고 싶음 전용 처방입니다. 빈 화면 앞에서 막히는 시간이 아까운 타입입니다.",
+    "feat": [
+      "그냥 뭐든 만들어보고 싶음 예시 데이터 프리셋",
+      "주제 버튼",
+      "톤 선택",
+      "게시글 형식 선택",
+      "랜덤 조합"
+    ],
+    "prompt": "처음 만들어보는 작은 HTML 장난감 흐름에 맞춰 바로 쓸 수 있게 주제·톤·게시글 형식을 골라서 랜덤으로 콘텐츠 아이디어를 뽑아주는 단일 HTML 앱을 만들어줘. 결과 복사 가능하게 해줘 만들어줘. 샘플 데이터와 버튼 문구는 그냥 뭐든 만들어보고 싶음 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "curious"
+    ],
+    "pains": [
+      "noidea",
+      "random"
+    ],
+    "outputs": [
+      "random",
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "office-review-panel",
+    "em": "badge-check",
+    "name": "사무용 업무 검수 체크패널",
+    "diff": 1,
+    "type": "사무 · 행정 전용 처방입니다. 사람이 눈으로 확인하다 놓치는 걸 줄이고 싶은 타입입니다.",
+    "feat": [
+      "사무 · 행정 예시 데이터 프리셋",
+      "업무별 체크리스트",
+      "누락 항목 표시",
+      "완료율 계산",
+      "오늘 검토 내역 저장"
+    ],
+    "prompt": "보고, 회의, 파일, 표 정리 흐름에 맞춰 바로 쓸 수 있게 업무별 체크리스트를 만들고 완료율을 계산하며 오늘 검토 내역을 로컬 저장하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 사무 · 행정 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "office"
+    ],
+    "pains": [
+      "review"
+    ],
+    "outputs": [
+      "checklist",
+      "report"
+    ]
+  },
+  {
+    "id": "business-review-panel",
+    "em": "badge-check",
+    "name": "매장용 업무 검수 체크패널",
+    "diff": 1,
+    "type": "자영업 · 매장 전용 처방입니다. 사람이 눈으로 확인하다 놓치는 걸 줄이고 싶은 타입입니다.",
+    "feat": [
+      "자영업 · 매장 예시 데이터 프리셋",
+      "업무별 체크리스트",
+      "누락 항목 표시",
+      "완료율 계산",
+      "오늘 검토 내역 저장"
+    ],
+    "prompt": "예약, 주문, 재고, 손님 응대 흐름에 맞춰 바로 쓸 수 있게 업무별 체크리스트를 만들고 완료율을 계산하며 오늘 검토 내역을 로컬 저장하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 자영업 · 매장 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "review"
+    ],
+    "outputs": [
+      "checklist",
+      "report"
+    ]
+  },
+  {
+    "id": "cs-review-panel",
+    "em": "badge-check",
+    "name": "CS용 업무 검수 체크패널",
+    "diff": 1,
+    "type": "상담 · CS 전용 처방입니다. 사람이 눈으로 확인하다 놓치는 걸 줄이고 싶은 타입입니다.",
+    "feat": [
+      "상담 · CS 예시 데이터 프리셋",
+      "업무별 체크리스트",
+      "누락 항목 표시",
+      "완료율 계산",
+      "오늘 검토 내역 저장"
+    ],
+    "prompt": "상담 기록, 응대 문구, 후속 안내 흐름에 맞춰 바로 쓸 수 있게 업무별 체크리스트를 만들고 완료율을 계산하며 오늘 검토 내역을 로컬 저장하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 상담 · CS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "cs"
+    ],
+    "pains": [
+      "review"
+    ],
+    "outputs": [
+      "checklist",
+      "report"
+    ]
+  },
+  {
+    "id": "education-review-panel",
+    "em": "badge-check",
+    "name": "교육용 업무 검수 체크패널",
+    "diff": 1,
+    "type": "교육 · 강의 전용 처방입니다. 사람이 눈으로 확인하다 놓치는 걸 줄이고 싶은 타입입니다.",
+    "feat": [
+      "교육 · 강의 예시 데이터 프리셋",
+      "업무별 체크리스트",
+      "누락 항목 표시",
+      "완료율 계산",
+      "오늘 검토 내역 저장"
+    ],
+    "prompt": "수업 자료, 피드백, 출제, 진도 관리 흐름에 맞춰 바로 쓸 수 있게 업무별 체크리스트를 만들고 완료율을 계산하며 오늘 검토 내역을 로컬 저장하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 교육 · 강의 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "education"
+    ],
+    "pains": [
+      "review"
+    ],
+    "outputs": [
+      "checklist",
+      "report"
+    ]
+  },
+  {
+    "id": "office-excel-cleaner",
+    "em": "table",
+    "name": "사무용 엑셀 정리기",
+    "diff": 3,
+    "type": "사무 · 행정 전용 처방입니다. 표 정리에 시간을 너무 많이 쓰는 타입입니다.",
+    "feat": [
+      "사무 · 행정 예시 데이터 프리셋",
+      "CSV 붙여넣기",
+      "열 정리·정렬",
+      "중복 제거",
+      "CSV 내보내기"
+    ],
+    "prompt": "보고, 회의, 파일, 표 정리 흐름에 맞춰 바로 쓸 수 있게 CSV를 붙여넣으면 열 정리·정렬·중복 제거를 하고 다시 CSV로 내보내는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 사무 · 행정 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "office"
+    ],
+    "pains": [
+      "excel",
+      "review",
+      "finance"
+    ],
+    "outputs": [
+      "table",
+      "report"
+    ]
+  },
+  {
+    "id": "business-excel-cleaner",
+    "em": "table",
+    "name": "매장용 엑셀 정리기",
+    "diff": 3,
+    "type": "자영업 · 매장 전용 처방입니다. 표 정리에 시간을 너무 많이 쓰는 타입입니다.",
+    "feat": [
+      "자영업 · 매장 예시 데이터 프리셋",
+      "CSV 붙여넣기",
+      "열 정리·정렬",
+      "중복 제거",
+      "CSV 내보내기"
+    ],
+    "prompt": "예약, 주문, 재고, 손님 응대 흐름에 맞춰 바로 쓸 수 있게 CSV를 붙여넣으면 열 정리·정렬·중복 제거를 하고 다시 CSV로 내보내는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 자영업 · 매장 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "excel",
+      "review",
+      "finance"
+    ],
+    "outputs": [
+      "table",
+      "report"
+    ]
+  },
+  {
+    "id": "office-filename-fixer",
+    "em": "tag",
+    "name": "사무용 파일명 정리기",
+    "diff": 3,
+    "type": "사무 · 행정 전용 처방입니다. 파일 이름이 제각각이라 매번 손보는 타입입니다.",
+    "feat": [
+      "사무 · 행정 예시 데이터 프리셋",
+      "이름 목록 붙여넣기",
+      "규칙(번호·날짜·접두사) 적용",
+      "일괄 변경 미리보기",
+      "결과 목록 복사"
+    ],
+    "prompt": "보고, 회의, 파일, 표 정리 흐름에 맞춰 바로 쓸 수 있게 파일명 목록을 붙여넣으면 규칙(번호·날짜·접두사)에 따라 일괄 변경된 이름을 미리보기로 보여주는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 사무 · 행정 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "office"
+    ],
+    "pains": [
+      "scattered",
+      "excel",
+      "filename",
+      "asset"
+    ],
+    "outputs": [
+      "table",
+      "text"
+    ]
+  },
+  {
+    "id": "creative-filename-fixer",
+    "em": "tag",
+    "name": "창작용 파일명 정리기",
+    "diff": 3,
+    "type": "창작 · 디자인 전용 처방입니다. 파일 이름이 제각각이라 매번 손보는 타입입니다.",
+    "feat": [
+      "창작 · 디자인 예시 데이터 프리셋",
+      "이름 목록 붙여넣기",
+      "규칙(번호·날짜·접두사) 적용",
+      "일괄 변경 미리보기",
+      "결과 목록 복사"
+    ],
+    "prompt": "레퍼런스, 프롬프트, 작업물 정리 흐름에 맞춰 바로 쓸 수 있게 파일명 목록을 붙여넣으면 규칙(번호·날짜·접두사)에 따라 일괄 변경된 이름을 미리보기로 보여주는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 창작 · 디자인 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "creative"
+    ],
+    "pains": [
+      "scattered",
+      "excel",
+      "filename",
+      "asset"
+    ],
+    "outputs": [
+      "table",
+      "text"
+    ]
+  },
+  {
+    "id": "cs-case-summary",
+    "em": "receipt-text",
+    "name": "CS용 케이스 요약기",
+    "diff": 2,
+    "type": "상담 · CS 전용 처방입니다. 긴 대화를 매번 손으로 요약 정리하는 타입입니다.",
+    "feat": [
+      "상담 · CS 예시 데이터 프리셋",
+      "케이스 붙여넣기",
+      "핵심 항목 폼",
+      "카드 저장",
+      "검색"
+    ],
+    "prompt": "상담 기록, 응대 문구, 후속 안내 흐름에 맞춰 바로 쓸 수 있게 상담 케이스를 붙여넣고 핵심 항목(요청·조치·결과)으로 정리해 카드로 저장·검색하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 상담 · CS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "cs"
+    ],
+    "pains": [
+      "summary",
+      "paste",
+      "norevisit",
+      "form"
+    ],
+    "outputs": [
+      "card",
+      "text",
+      "report"
+    ]
+  },
+  {
+    "id": "office-case-summary",
+    "em": "receipt-text",
+    "name": "사무용 케이스 요약기",
+    "diff": 2,
+    "type": "사무 · 행정 전용 처방입니다. 긴 대화를 매번 손으로 요약 정리하는 타입입니다.",
+    "feat": [
+      "사무 · 행정 예시 데이터 프리셋",
+      "케이스 붙여넣기",
+      "핵심 항목 폼",
+      "카드 저장",
+      "검색"
+    ],
+    "prompt": "보고, 회의, 파일, 표 정리 흐름에 맞춰 바로 쓸 수 있게 상담 케이스를 붙여넣고 핵심 항목(요청·조치·결과)으로 정리해 카드로 저장·검색하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 사무 · 행정 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "office"
+    ],
+    "pains": [
+      "summary",
+      "paste",
+      "norevisit",
+      "form"
+    ],
+    "outputs": [
+      "card",
+      "text",
+      "report"
+    ]
+  },
+  {
+    "id": "cs-followup-gen",
+    "em": "send-mail",
+    "name": "CS용 후속 안내문 생성기",
+    "diff": 1,
+    "type": "상담 · CS 전용 처방입니다. 후속 안내를 매번 처음부터 쓰는 타입입니다.",
+    "feat": [
+      "상담 · CS 예시 데이터 프리셋",
+      "안내 템플릿",
+      "변수 치환",
+      "톤 선택",
+      "완성문 복사"
+    ],
+    "prompt": "상담 기록, 응대 문구, 후속 안내 흐름에 맞춰 바로 쓸 수 있게 이름·일정 같은 변수를 넣으면 후속 안내문을 완성해 복사하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 상담 · CS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "cs"
+    ],
+    "pains": [
+      "mail",
+      "repeat",
+      "paste"
+    ],
+    "outputs": [
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "business-followup-gen",
+    "em": "send-mail",
+    "name": "매장용 후속 안내문 생성기",
+    "diff": 1,
+    "type": "자영업 · 매장 전용 처방입니다. 후속 안내를 매번 처음부터 쓰는 타입입니다.",
+    "feat": [
+      "자영업 · 매장 예시 데이터 프리셋",
+      "안내 템플릿",
+      "변수 치환",
+      "톤 선택",
+      "완성문 복사"
+    ],
+    "prompt": "예약, 주문, 재고, 손님 응대 흐름에 맞춰 바로 쓸 수 있게 이름·일정 같은 변수를 넣으면 후속 안내문을 완성해 복사하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 자영업 · 매장 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "mail",
+      "repeat",
+      "paste"
+    ],
+    "outputs": [
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "office-followup-gen",
+    "em": "send-mail",
+    "name": "사무용 후속 안내문 생성기",
+    "diff": 1,
+    "type": "사무 · 행정 전용 처방입니다. 후속 안내를 매번 처음부터 쓰는 타입입니다.",
+    "feat": [
+      "사무 · 행정 예시 데이터 프리셋",
+      "안내 템플릿",
+      "변수 치환",
+      "톤 선택",
+      "완성문 복사"
+    ],
+    "prompt": "보고, 회의, 파일, 표 정리 흐름에 맞춰 바로 쓸 수 있게 이름·일정 같은 변수를 넣으면 후속 안내문을 완성해 복사하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 사무 · 행정 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "office"
+    ],
+    "pains": [
+      "mail",
+      "repeat",
+      "paste"
+    ],
+    "outputs": [
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "marketing-hashtag-vault",
+    "em": "hash",
+    "name": "마케팅용 해시태그 보관소",
+    "diff": 1,
+    "type": "마케팅 · SNS 전용 처방입니다. 태그 세트를 매번 다시 찾아 헤매는 타입입니다.",
+    "feat": [
+      "마케팅 · SNS 예시 데이터 프리셋",
+      "주제별 태그 묶음",
+      "한 번에 복사",
+      "검색",
+      "즐겨찾기"
+    ],
+    "prompt": "게시물 소재, 발행 일정, 반응 회고 흐름에 맞춰 바로 쓸 수 있게 주제별 해시태그 묶음을 저장하고 한 번에 복사할 수 있는 단일 HTML 앱을 만들어줘. 로컬 저장 포함 만들어줘. 샘플 데이터와 버튼 문구는 마케팅 · SNS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "marketing"
+    ],
+    "pains": [
+      "repeat",
+      "scattered"
+    ],
+    "outputs": [
+      "text",
+      "card",
+      "template"
+    ]
+  },
+  {
+    "id": "creative-hashtag-vault",
+    "em": "hash",
+    "name": "창작용 해시태그 보관소",
+    "diff": 1,
+    "type": "창작 · 디자인 전용 처방입니다. 태그 세트를 매번 다시 찾아 헤매는 타입입니다.",
+    "feat": [
+      "창작 · 디자인 예시 데이터 프리셋",
+      "주제별 태그 묶음",
+      "한 번에 복사",
+      "검색",
+      "즐겨찾기"
+    ],
+    "prompt": "레퍼런스, 프롬프트, 작업물 정리 흐름에 맞춰 바로 쓸 수 있게 주제별 해시태그 묶음을 저장하고 한 번에 복사할 수 있는 단일 HTML 앱을 만들어줘. 로컬 저장 포함 만들어줘. 샘플 데이터와 버튼 문구는 창작 · 디자인 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "creative"
+    ],
+    "pains": [
+      "repeat",
+      "scattered"
+    ],
+    "outputs": [
+      "text",
+      "card",
+      "template"
+    ]
+  },
+  {
+    "id": "marketing-content-calendar",
+    "em": "calendar-days",
+    "name": "마케팅용 콘텐츠 캘린더",
+    "diff": 3,
+    "type": "마케팅 · SNS 전용 처방입니다. 올릴 거 까먹고 몰아서 하는 타입입니다.",
+    "feat": [
+      "마케팅 · SNS 예시 데이터 프리셋",
+      "날짜별 게시 계획",
+      "상태 표시",
+      "메모",
+      "주간 보기"
+    ],
+    "prompt": "게시물 소재, 발행 일정, 반응 회고 흐름에 맞춰 바로 쓸 수 있게 날짜별 콘텐츠 게시 계획을 카드로 관리하고 상태(예정·완료)를 표시하는 단일 HTML 앱을 만들어줘. 로컬 저장 만들어줘. 샘플 데이터와 버튼 문구는 마케팅 · SNS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "marketing"
+    ],
+    "pains": [
+      "schedule",
+      "norevisit",
+      "campaign"
+    ],
+    "outputs": [
+      "card",
+      "report",
+      "timeline"
+    ]
+  },
+  {
+    "id": "creative-prompt-mixer",
+    "em": "sliders",
+    "name": "창작용 프롬프트 조합기",
+    "diff": 2,
+    "type": "창작 · 디자인 전용 처방입니다. 프롬프트를 매번 처음부터 쓰는 타입입니다.",
+    "feat": [
+      "창작 · 디자인 예시 데이터 프리셋",
+      "요소 블록",
+      "블록 조합",
+      "랜덤 섞기",
+      "복사"
+    ],
+    "prompt": "레퍼런스, 프롬프트, 작업물 정리 흐름에 맞춰 바로 쓸 수 있게 주제·스타일·조명 같은 블록을 골라 프롬프트를 조합하고 랜덤 섞기와 복사가 되는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 창작 · 디자인 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "creative"
+    ],
+    "pains": [
+      "noidea",
+      "repeat",
+      "mixer",
+      "toy"
+    ],
+    "outputs": [
+      "text",
+      "random",
+      "template"
+    ]
+  },
+  {
+    "id": "marketing-prompt-mixer",
+    "em": "sliders",
+    "name": "마케팅용 프롬프트 조합기",
+    "diff": 2,
+    "type": "마케팅 · SNS 전용 처방입니다. 프롬프트를 매번 처음부터 쓰는 타입입니다.",
+    "feat": [
+      "마케팅 · SNS 예시 데이터 프리셋",
+      "요소 블록",
+      "블록 조합",
+      "랜덤 섞기",
+      "복사"
+    ],
+    "prompt": "게시물 소재, 발행 일정, 반응 회고 흐름에 맞춰 바로 쓸 수 있게 주제·스타일·조명 같은 블록을 골라 프롬프트를 조합하고 랜덤 섞기와 복사가 되는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 마케팅 · SNS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "marketing"
+    ],
+    "pains": [
+      "noidea",
+      "repeat",
+      "mixer",
+      "toy"
+    ],
+    "outputs": [
+      "text",
+      "random",
+      "template"
+    ]
+  },
+  {
+    "id": "curious-prompt-mixer",
+    "em": "sliders",
+    "name": "입문용 프롬프트 조합기",
+    "diff": 2,
+    "type": "그냥 뭐든 만들어보고 싶음 전용 처방입니다. 프롬프트를 매번 처음부터 쓰는 타입입니다.",
+    "feat": [
+      "그냥 뭐든 만들어보고 싶음 예시 데이터 프리셋",
+      "요소 블록",
+      "블록 조합",
+      "랜덤 섞기",
+      "복사"
+    ],
+    "prompt": "처음 만들어보는 작은 HTML 장난감 흐름에 맞춰 바로 쓸 수 있게 주제·스타일·조명 같은 블록을 골라 프롬프트를 조합하고 랜덤 섞기와 복사가 되는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 그냥 뭐든 만들어보고 싶음 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "curious"
+    ],
+    "pains": [
+      "noidea",
+      "repeat",
+      "mixer",
+      "toy"
+    ],
+    "outputs": [
+      "text",
+      "random",
+      "template"
+    ]
+  },
+  {
+    "id": "creative-ref-collector",
+    "em": "database",
+    "name": "창작용 레퍼런스 수집함",
+    "diff": 2,
+    "type": "창작 · 디자인 전용 처방입니다. 레퍼런스가 여기저기 흩어지는 타입입니다.",
+    "feat": [
+      "창작 · 디자인 예시 데이터 프리셋",
+      "이미지·링크·메모 저장",
+      "태그 분류",
+      "갤러리 보기",
+      "검색"
+    ],
+    "prompt": "레퍼런스, 프롬프트, 작업물 정리 흐름에 맞춰 바로 쓸 수 있게 이미지 URL·링크·메모를 태그와 함께 저장하고 갤러리로 보는 레퍼런스 수집 단일 HTML 앱을 만들어줘. 로컬 저장 만들어줘. 샘플 데이터와 버튼 문구는 창작 · 디자인 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "creative"
+    ],
+    "pains": [
+      "scattered",
+      "pretty",
+      "asset",
+      "collection"
+    ],
+    "outputs": [
+      "gallery",
+      "card"
+    ]
+  },
+  {
+    "id": "hobby-ref-collector",
+    "em": "database",
+    "name": "취미용 레퍼런스 수집함",
+    "diff": 2,
+    "type": "취미 기록러 전용 처방입니다. 레퍼런스가 여기저기 흩어지는 타입입니다.",
+    "feat": [
+      "취미 기록러 예시 데이터 프리셋",
+      "이미지·링크·메모 저장",
+      "태그 분류",
+      "갤러리 보기",
+      "검색"
+    ],
+    "prompt": "취향 수집, 기록, 루틴, 예쁜 보관 흐름에 맞춰 바로 쓸 수 있게 이미지 URL·링크·메모를 태그와 함께 저장하고 갤러리로 보는 레퍼런스 수집 단일 HTML 앱을 만들어줘. 로컬 저장 만들어줘. 샘플 데이터와 버튼 문구는 취미 기록러 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "hobby"
+    ],
+    "pains": [
+      "scattered",
+      "pretty",
+      "asset",
+      "collection"
+    ],
+    "outputs": [
+      "gallery",
+      "card"
+    ]
+  },
+  {
+    "id": "marketing-ref-collector",
+    "em": "database",
+    "name": "마케팅용 레퍼런스 수집함",
+    "diff": 2,
+    "type": "마케팅 · SNS 전용 처방입니다. 레퍼런스가 여기저기 흩어지는 타입입니다.",
+    "feat": [
+      "마케팅 · SNS 예시 데이터 프리셋",
+      "이미지·링크·메모 저장",
+      "태그 분류",
+      "갤러리 보기",
+      "검색"
+    ],
+    "prompt": "게시물 소재, 발행 일정, 반응 회고 흐름에 맞춰 바로 쓸 수 있게 이미지 URL·링크·메모를 태그와 함께 저장하고 갤러리로 보는 레퍼런스 수집 단일 HTML 앱을 만들어줘. 로컬 저장 만들어줘. 샘플 데이터와 버튼 문구는 마케팅 · SNS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "marketing"
+    ],
+    "pains": [
+      "scattered",
+      "pretty",
+      "asset",
+      "collection"
+    ],
+    "outputs": [
+      "gallery",
+      "card"
+    ]
+  },
+  {
+    "id": "creative-moodboard",
+    "em": "palette",
+    "name": "창작용 무드보드 카드함",
+    "diff": 4,
+    "type": "창작 · 디자인 전용 처방입니다. 분위기를 한눈에 모아두고 싶은 타입입니다.",
+    "feat": [
+      "창작 · 디자인 예시 데이터 프리셋",
+      "색·이미지·키워드 카드",
+      "보드 정렬",
+      "팔레트 메모",
+      "PNG 저장"
+    ],
+    "prompt": "레퍼런스, 프롬프트, 작업물 정리 흐름에 맞춰 바로 쓸 수 있게 색·이미지·키워드를 카드로 모아 무드보드를 만들고 PNG로 저장하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 창작 · 디자인 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "creative"
+    ],
+    "pains": [
+      "pretty",
+      "scattered",
+      "presentation"
+    ],
+    "outputs": [
+      "gallery",
+      "image"
+    ]
+  },
+  {
+    "id": "hobby-moodboard",
+    "em": "palette",
+    "name": "취미용 무드보드 카드함",
+    "diff": 4,
+    "type": "취미 기록러 전용 처방입니다. 분위기를 한눈에 모아두고 싶은 타입입니다.",
+    "feat": [
+      "취미 기록러 예시 데이터 프리셋",
+      "색·이미지·키워드 카드",
+      "보드 정렬",
+      "팔레트 메모",
+      "PNG 저장"
+    ],
+    "prompt": "취향 수집, 기록, 루틴, 예쁜 보관 흐름에 맞춰 바로 쓸 수 있게 색·이미지·키워드를 카드로 모아 무드보드를 만들고 PNG로 저장하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 취미 기록러 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "hobby"
+    ],
+    "pains": [
+      "pretty",
+      "scattered",
+      "presentation"
+    ],
+    "outputs": [
+      "gallery",
+      "image"
+    ]
+  },
+  {
+    "id": "education-quiz-maker",
+    "em": "pencil-line",
+    "name": "교육용 문제 출제기",
+    "diff": 3,
+    "type": "교육 · 강의 전용 처방입니다. 비슷한 문제를 매번 새로 짜는 타입입니다.",
+    "feat": [
+      "교육 · 강의 예시 데이터 프리셋",
+      "문제·보기 입력",
+      "시험지 형태 정리",
+      "정답 숨김",
+      "인쇄용 출력"
+    ],
+    "prompt": "수업 자료, 피드백, 출제, 진도 관리 흐름에 맞춰 바로 쓸 수 있게 문제와 보기를 입력하면 시험지 형태로 정리하고 정답 숨김·인쇄용 보기를 지원하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 교육 · 강의 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "education"
+    ],
+    "pains": [
+      "repeat",
+      "noidea",
+      "random"
+    ],
+    "outputs": [
+      "text",
+      "report",
+      "template"
+    ]
+  },
+  {
+    "id": "education-feedback-gen",
+    "em": "message-square",
+    "name": "교육용 피드백 문구 생성기",
+    "diff": 2,
+    "type": "교육 · 강의 전용 처방입니다. 비슷한 피드백을 매번 다시 쓰는 타입입니다.",
+    "feat": [
+      "교육 · 강의 예시 데이터 프리셋",
+      "상황별 문구 템플릿",
+      "이름·항목 치환",
+      "톤 조절",
+      "복사"
+    ],
+    "prompt": "수업 자료, 피드백, 출제, 진도 관리 흐름에 맞춰 바로 쓸 수 있게 상황별 피드백 문구 템플릿에 이름·항목을 넣어 완성하고 복사하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 교육 · 강의 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "education"
+    ],
+    "pains": [
+      "feedback",
+      "repeat",
+      "tone"
+    ],
+    "outputs": [
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "cs-feedback-gen",
+    "em": "message-square",
+    "name": "CS용 피드백 문구 생성기",
+    "diff": 2,
+    "type": "상담 · CS 전용 처방입니다. 비슷한 피드백을 매번 다시 쓰는 타입입니다.",
+    "feat": [
+      "상담 · CS 예시 데이터 프리셋",
+      "상황별 문구 템플릿",
+      "이름·항목 치환",
+      "톤 조절",
+      "복사"
+    ],
+    "prompt": "상담 기록, 응대 문구, 후속 안내 흐름에 맞춰 바로 쓸 수 있게 상황별 피드백 문구 템플릿에 이름·항목을 넣어 완성하고 복사하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 상담 · CS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "cs"
+    ],
+    "pains": [
+      "feedback",
+      "repeat",
+      "tone"
+    ],
+    "outputs": [
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "education-class-organizer",
+    "em": "book-open",
+    "name": "교육용 수업자료 정리기",
+    "diff": 2,
+    "type": "교육 · 강의 전용 처방입니다. 수업 자료가 폴더마다 흩어지는 타입입니다.",
+    "feat": [
+      "교육 · 강의 예시 데이터 프리셋",
+      "차시별 자료 카드",
+      "링크·메모",
+      "진도 표시",
+      "검색"
+    ],
+    "prompt": "수업 자료, 피드백, 출제, 진도 관리 흐름에 맞춰 바로 쓸 수 있게 차시별 수업 자료(링크·메모·진도)를 카드로 정리하고 검색하는 단일 HTML 앱을 만들어줘. 로컬 저장 만들어줘. 샘플 데이터와 버튼 문구는 교육 · 강의 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "education"
+    ],
+    "pains": [
+      "scattered",
+      "norevisit",
+      "schedule"
+    ],
+    "outputs": [
+      "card",
+      "report",
+      "timeline"
+    ]
+  },
+  {
+    "id": "business-order-check",
+    "em": "clipboard-list",
+    "name": "매장용 예약·주문 체크리스트",
+    "diff": 2,
+    "type": "자영업 · 매장 전용 처방입니다. 예약·주문을 놓치면 큰일 나는 타입입니다.",
+    "feat": [
+      "자영업 · 매장 예시 데이터 프리셋",
+      "오늘 주문 목록",
+      "준비 단계 체크",
+      "완료 표시",
+      "일자별 기록"
+    ],
+    "prompt": "예약, 주문, 재고, 손님 응대 흐름에 맞춰 바로 쓸 수 있게 오늘의 예약·주문을 목록으로 만들고 준비 단계를 체크하며 일자별로 기록하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 자영업 · 매장 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "review",
+      "norevisit",
+      "schedule"
+    ],
+    "outputs": [
+      "checklist",
+      "table",
+      "timeline"
+    ]
+  },
+  {
+    "id": "business-stock-memo",
+    "em": "archive-box",
+    "name": "매장용 재고 메모장",
+    "diff": 2,
+    "type": "자영업 · 매장 전용 처방입니다. 재고를 머릿속으로만 세는 타입입니다.",
+    "feat": [
+      "자영업 · 매장 예시 데이터 프리셋",
+      "품목·수량 입력",
+      "부족분 표시",
+      "빠른 수정",
+      "목록 내보내기"
+    ],
+    "prompt": "예약, 주문, 재고, 손님 응대 흐름에 맞춰 바로 쓸 수 있게 품목·수량을 입력해 재고를 관리하고 부족분을 표시하며 목록을 내보내는 단일 HTML 앱을 만들어줘. 로컬 저장 만들어줘. 샘플 데이터와 버튼 문구는 자영업 · 매장 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "inventory",
+      "norevisit",
+      "scattered"
+    ],
+    "outputs": [
+      "table",
+      "card"
+    ]
+  },
+  {
+    "id": "curious-stuff-basket",
+    "em": "basket",
+    "name": "입문용 흩어진 자료 바구니",
+    "diff": 1,
+    "type": "그냥 뭐든 만들어보고 싶음 전용 처방입니다. 메모·사진·링크가 여기저기 흩어지는 타입입니다.",
+    "feat": [
+      "그냥 뭐든 만들어보고 싶음 예시 데이터 프리셋",
+      "제목·메모·태그·날짜 저장",
+      "카드 보관",
+      "검색·필터",
+      "HTML로 저장"
+    ],
+    "prompt": "처음 만들어보는 작은 HTML 장난감 흐름에 맞춰 바로 쓸 수 있게 제목·메모·태그·날짜를 저장하고 검색·필터할 수 있는 카드형 자료 보관 단일 HTML 앱을 만들어줘. 로컬 저장 만들어줘. 샘플 데이터와 버튼 문구는 그냥 뭐든 만들어보고 싶음 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "curious"
+    ],
+    "pains": [
+      "scattered",
+      "launcher"
+    ],
+    "outputs": [
+      "card",
+      "gallery"
+    ]
+  },
+  {
+    "id": "office-stuff-basket",
+    "em": "basket",
+    "name": "사무용 흩어진 자료 바구니",
+    "diff": 1,
+    "type": "사무 · 행정 전용 처방입니다. 메모·사진·링크가 여기저기 흩어지는 타입입니다.",
+    "feat": [
+      "사무 · 행정 예시 데이터 프리셋",
+      "제목·메모·태그·날짜 저장",
+      "카드 보관",
+      "검색·필터",
+      "HTML로 저장"
+    ],
+    "prompt": "보고, 회의, 파일, 표 정리 흐름에 맞춰 바로 쓸 수 있게 제목·메모·태그·날짜를 저장하고 검색·필터할 수 있는 카드형 자료 보관 단일 HTML 앱을 만들어줘. 로컬 저장 만들어줘. 샘플 데이터와 버튼 문구는 사무 · 행정 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "office"
+    ],
+    "pains": [
+      "scattered",
+      "launcher"
+    ],
+    "outputs": [
+      "card",
+      "gallery"
+    ]
+  },
+  {
+    "id": "hobby-stuff-basket",
+    "em": "basket",
+    "name": "취미용 흩어진 자료 바구니",
+    "diff": 1,
+    "type": "취미 기록러 전용 처방입니다. 메모·사진·링크가 여기저기 흩어지는 타입입니다.",
+    "feat": [
+      "취미 기록러 예시 데이터 프리셋",
+      "제목·메모·태그·날짜 저장",
+      "카드 보관",
+      "검색·필터",
+      "HTML로 저장"
+    ],
+    "prompt": "취향 수집, 기록, 루틴, 예쁜 보관 흐름에 맞춰 바로 쓸 수 있게 제목·메모·태그·날짜를 저장하고 검색·필터할 수 있는 카드형 자료 보관 단일 HTML 앱을 만들어줘. 로컬 저장 만들어줘. 샘플 데이터와 버튼 문구는 취미 기록러 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "hobby"
+    ],
+    "pains": [
+      "scattered",
+      "launcher"
+    ],
+    "outputs": [
+      "card",
+      "gallery"
+    ]
+  },
+  {
+    "id": "creative-stuff-basket",
+    "em": "basket",
+    "name": "창작용 흩어진 자료 바구니",
+    "diff": 1,
+    "type": "창작 · 디자인 전용 처방입니다. 메모·사진·링크가 여기저기 흩어지는 타입입니다.",
+    "feat": [
+      "창작 · 디자인 예시 데이터 프리셋",
+      "제목·메모·태그·날짜 저장",
+      "카드 보관",
+      "검색·필터",
+      "HTML로 저장"
+    ],
+    "prompt": "레퍼런스, 프롬프트, 작업물 정리 흐름에 맞춰 바로 쓸 수 있게 제목·메모·태그·날짜를 저장하고 검색·필터할 수 있는 카드형 자료 보관 단일 HTML 앱을 만들어줘. 로컬 저장 만들어줘. 샘플 데이터와 버튼 문구는 창작 · 디자인 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "creative"
+    ],
+    "pains": [
+      "scattered",
+      "launcher"
+    ],
+    "outputs": [
+      "card",
+      "gallery"
+    ]
+  },
+  {
+    "id": "business-stuff-basket",
+    "em": "basket",
+    "name": "매장용 흩어진 자료 바구니",
+    "diff": 1,
+    "type": "자영업 · 매장 전용 처방입니다. 메모·사진·링크가 여기저기 흩어지는 타입입니다.",
+    "feat": [
+      "자영업 · 매장 예시 데이터 프리셋",
+      "제목·메모·태그·날짜 저장",
+      "카드 보관",
+      "검색·필터",
+      "HTML로 저장"
+    ],
+    "prompt": "예약, 주문, 재고, 손님 응대 흐름에 맞춰 바로 쓸 수 있게 제목·메모·태그·날짜를 저장하고 검색·필터할 수 있는 카드형 자료 보관 단일 HTML 앱을 만들어줘. 로컬 저장 만들어줘. 샘플 데이터와 버튼 문구는 자영업 · 매장 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "scattered",
+      "launcher"
+    ],
+    "outputs": [
+      "card",
+      "gallery"
+    ]
+  },
+  {
+    "id": "curious-weekly-review",
+    "em": "mirror",
+    "name": "입문용 주간 리뷰 카드 생성기",
+    "diff": 2,
+    "type": "그냥 뭐든 만들어보고 싶음 전용 처방입니다. 기록은 쌓이는데 다시 안 보는 타입입니다.",
+    "feat": [
+      "그냥 뭐든 만들어보고 싶음 예시 데이터 프리셋",
+      "한 주 항목 입력",
+      "요약 카드 자동 생성",
+      "잘한 일·다음 주 정리",
+      "이미지 저장"
+    ],
+    "prompt": "처음 만들어보는 작은 HTML 장난감 흐름에 맞춰 바로 쓸 수 있게 한 주 동안의 기록을 입력하면 요약 카드(잘한 일·배운 것·다음 주 할 일)로 만들어 이미지로 저장하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 그냥 뭐든 만들어보고 싶음 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "curious"
+    ],
+    "pains": [
+      "norevisit",
+      "summary",
+      "report"
+    ],
+    "outputs": [
+      "card",
+      "report",
+      "image"
+    ]
+  },
+  {
+    "id": "office-weekly-review",
+    "em": "mirror",
+    "name": "사무용 주간 리뷰 카드 생성기",
+    "diff": 2,
+    "type": "사무 · 행정 전용 처방입니다. 기록은 쌓이는데 다시 안 보는 타입입니다.",
+    "feat": [
+      "사무 · 행정 예시 데이터 프리셋",
+      "한 주 항목 입력",
+      "요약 카드 자동 생성",
+      "잘한 일·다음 주 정리",
+      "이미지 저장"
+    ],
+    "prompt": "보고, 회의, 파일, 표 정리 흐름에 맞춰 바로 쓸 수 있게 한 주 동안의 기록을 입력하면 요약 카드(잘한 일·배운 것·다음 주 할 일)로 만들어 이미지로 저장하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 사무 · 행정 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "office"
+    ],
+    "pains": [
+      "norevisit",
+      "summary",
+      "report"
+    ],
+    "outputs": [
+      "card",
+      "report",
+      "image"
+    ]
+  },
+  {
+    "id": "hobby-weekly-review",
+    "em": "mirror",
+    "name": "취미용 주간 리뷰 카드 생성기",
+    "diff": 2,
+    "type": "취미 기록러 전용 처방입니다. 기록은 쌓이는데 다시 안 보는 타입입니다.",
+    "feat": [
+      "취미 기록러 예시 데이터 프리셋",
+      "한 주 항목 입력",
+      "요약 카드 자동 생성",
+      "잘한 일·다음 주 정리",
+      "이미지 저장"
+    ],
+    "prompt": "취향 수집, 기록, 루틴, 예쁜 보관 흐름에 맞춰 바로 쓸 수 있게 한 주 동안의 기록을 입력하면 요약 카드(잘한 일·배운 것·다음 주 할 일)로 만들어 이미지로 저장하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 취미 기록러 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "hobby"
+    ],
+    "pains": [
+      "norevisit",
+      "summary",
+      "report"
+    ],
+    "outputs": [
+      "card",
+      "report",
+      "image"
+    ]
+  },
+  {
+    "id": "marketing-weekly-review",
+    "em": "mirror",
+    "name": "마케팅용 주간 리뷰 카드 생성기",
+    "diff": 2,
+    "type": "마케팅 · SNS 전용 처방입니다. 기록은 쌓이는데 다시 안 보는 타입입니다.",
+    "feat": [
+      "마케팅 · SNS 예시 데이터 프리셋",
+      "한 주 항목 입력",
+      "요약 카드 자동 생성",
+      "잘한 일·다음 주 정리",
+      "이미지 저장"
+    ],
+    "prompt": "게시물 소재, 발행 일정, 반응 회고 흐름에 맞춰 바로 쓸 수 있게 한 주 동안의 기록을 입력하면 요약 카드(잘한 일·배운 것·다음 주 할 일)로 만들어 이미지로 저장하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 마케팅 · SNS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "marketing"
+    ],
+    "pains": [
+      "norevisit",
+      "summary",
+      "report"
+    ],
+    "outputs": [
+      "card",
+      "report",
+      "image"
+    ]
+  },
+  {
+    "id": "education-weekly-review",
+    "em": "mirror",
+    "name": "교육용 주간 리뷰 카드 생성기",
+    "diff": 2,
+    "type": "교육 · 강의 전용 처방입니다. 기록은 쌓이는데 다시 안 보는 타입입니다.",
+    "feat": [
+      "교육 · 강의 예시 데이터 프리셋",
+      "한 주 항목 입력",
+      "요약 카드 자동 생성",
+      "잘한 일·다음 주 정리",
+      "이미지 저장"
+    ],
+    "prompt": "수업 자료, 피드백, 출제, 진도 관리 흐름에 맞춰 바로 쓸 수 있게 한 주 동안의 기록을 입력하면 요약 카드(잘한 일·배운 것·다음 주 할 일)로 만들어 이미지로 저장하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 교육 · 강의 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "education"
+    ],
+    "pains": [
+      "norevisit",
+      "summary",
+      "report"
+    ],
+    "outputs": [
+      "card",
+      "report",
+      "image"
+    ]
+  },
+  {
+    "id": "hobby-media-tag",
+    "em": "camera",
+    "name": "취미용 사진·영상 태그 보관소",
+    "diff": 2,
+    "type": "취미 기록러 전용 처방입니다. 찍어둔 건 많은데 못 찾는 타입입니다.",
+    "feat": [
+      "취미 기록러 예시 데이터 프리셋",
+      "썸네일·태그 저장",
+      "태그 필터",
+      "갤러리 보기",
+      "목록 내보내기"
+    ],
+    "prompt": "취향 수집, 기록, 루틴, 예쁜 보관 흐름에 맞춰 바로 쓸 수 있게 사진·영상 썸네일과 태그를 저장하고 태그로 필터해 갤러리로 보는 단일 HTML 앱을 만들어줘. 로컬 저장 만들어줘. 샘플 데이터와 버튼 문구는 취미 기록러 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "hobby"
+    ],
+    "pains": [
+      "asset",
+      "scattered",
+      "pretty",
+      "gallery"
+    ],
+    "outputs": [
+      "gallery",
+      "table"
+    ]
+  },
+  {
+    "id": "creative-media-tag",
+    "em": "camera",
+    "name": "창작용 사진·영상 태그 보관소",
+    "diff": 2,
+    "type": "창작 · 디자인 전용 처방입니다. 찍어둔 건 많은데 못 찾는 타입입니다.",
+    "feat": [
+      "창작 · 디자인 예시 데이터 프리셋",
+      "썸네일·태그 저장",
+      "태그 필터",
+      "갤러리 보기",
+      "목록 내보내기"
+    ],
+    "prompt": "레퍼런스, 프롬프트, 작업물 정리 흐름에 맞춰 바로 쓸 수 있게 사진·영상 썸네일과 태그를 저장하고 태그로 필터해 갤러리로 보는 단일 HTML 앱을 만들어줘. 로컬 저장 만들어줘. 샘플 데이터와 버튼 문구는 창작 · 디자인 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "creative"
+    ],
+    "pains": [
+      "asset",
+      "scattered",
+      "pretty",
+      "gallery"
+    ],
+    "outputs": [
+      "gallery",
+      "table"
+    ]
+  },
+  {
+    "id": "marketing-media-tag",
+    "em": "camera",
+    "name": "마케팅용 사진·영상 태그 보관소",
+    "diff": 2,
+    "type": "마케팅 · SNS 전용 처방입니다. 찍어둔 건 많은데 못 찾는 타입입니다.",
+    "feat": [
+      "마케팅 · SNS 예시 데이터 프리셋",
+      "썸네일·태그 저장",
+      "태그 필터",
+      "갤러리 보기",
+      "목록 내보내기"
+    ],
+    "prompt": "게시물 소재, 발행 일정, 반응 회고 흐름에 맞춰 바로 쓸 수 있게 사진·영상 썸네일과 태그를 저장하고 태그로 필터해 갤러리로 보는 단일 HTML 앱을 만들어줘. 로컬 저장 만들어줘. 샘플 데이터와 버튼 문구는 마케팅 · SNS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "marketing"
+    ],
+    "pains": [
+      "asset",
+      "scattered",
+      "pretty",
+      "gallery"
+    ],
+    "outputs": [
+      "gallery",
+      "table"
+    ]
+  },
+  {
+    "id": "hobby-deco-journal",
+    "em": "paperclip",
+    "name": "취미용 다꾸 기록장",
+    "diff": 4,
+    "type": "취미 기록러 전용 처방입니다. 예쁘게 기록하고 모아보고 싶은 타입입니다.",
+    "feat": [
+      "취미 기록러 예시 데이터 프리셋",
+      "스티커·색·메모",
+      "날짜별 페이지",
+      "갤러리",
+      "PNG 저장"
+    ],
+    "prompt": "취향 수집, 기록, 루틴, 예쁜 보관 흐름에 맞춰 바로 쓸 수 있게 스티커·색·메모로 날짜별 기록 페이지를 꾸미고 갤러리와 PNG 저장을 지원하는 단일 HTML 다꾸 기록장을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 취미 기록러 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "hobby"
+    ],
+    "pains": [
+      "pretty",
+      "norevisit",
+      "gallery"
+    ],
+    "outputs": [
+      "gallery",
+      "image"
+    ]
+  },
+  {
+    "id": "hobby-routine-roll",
+    "em": "slot-machine",
+    "name": "취미용 루틴 뽑기",
+    "diff": 2,
+    "type": "취미 기록러 전용 처방입니다. 뭐 할지 정하는 게 더 귀찮은 타입입니다.",
+    "feat": [
+      "취미 기록러 예시 데이터 프리셋",
+      "활동 목록 입력",
+      "오늘 루틴 랜덤 뽑기",
+      "체크리스트 관리",
+      "기록"
+    ],
+    "prompt": "취향 수집, 기록, 루틴, 예쁜 보관 흐름에 맞춰 바로 쓸 수 있게 활동 목록에서 오늘의 루틴을 랜덤으로 뽑고 체크리스트로 관리하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 취미 기록러 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "hobby"
+    ],
+    "pains": [
+      "random",
+      "noidea",
+      "routine"
+    ],
+    "outputs": [
+      "random",
+      "checklist"
+    ]
+  },
+  {
+    "id": "curious-routine-roll",
+    "em": "slot-machine",
+    "name": "입문용 루틴 뽑기",
+    "diff": 2,
+    "type": "그냥 뭐든 만들어보고 싶음 전용 처방입니다. 뭐 할지 정하는 게 더 귀찮은 타입입니다.",
+    "feat": [
+      "그냥 뭐든 만들어보고 싶음 예시 데이터 프리셋",
+      "활동 목록 입력",
+      "오늘 루틴 랜덤 뽑기",
+      "체크리스트 관리",
+      "기록"
+    ],
+    "prompt": "처음 만들어보는 작은 HTML 장난감 흐름에 맞춰 바로 쓸 수 있게 활동 목록에서 오늘의 루틴을 랜덤으로 뽑고 체크리스트로 관리하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 그냥 뭐든 만들어보고 싶음 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "curious"
+    ],
+    "pains": [
+      "random",
+      "noidea",
+      "routine"
+    ],
+    "outputs": [
+      "random",
+      "checklist"
+    ]
+  },
+  {
+    "id": "curious-random-app",
+    "em": "flask",
+    "name": "입문용 랜덤 미니앱 추천기",
+    "diff": 1,
+    "type": "그냥 뭐든 만들어보고 싶음 전용 처방입니다. 뭘 만들지부터 막막한 타입입니다.",
+    "feat": [
+      "그냥 뭐든 만들어보고 싶음 예시 데이터 프리셋",
+      "카테고리 버튼",
+      "랜덤 아이디어",
+      "난이도 표시",
+      "AI 첫 문장 제공"
+    ],
+    "prompt": "처음 만들어보는 작은 HTML 장난감 흐름에 맞춰 바로 쓸 수 있게 작은 HTML 앱 아이디어를 랜덤으로 추천하고 난이도와 AI에게 시킬 첫 문장을 보여주는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 그냥 뭐든 만들어보고 싶음 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "curious"
+    ],
+    "pains": [
+      "noidea",
+      "toy",
+      "recommend"
+    ],
+    "outputs": [
+      "random",
+      "text"
+    ]
+  },
+  {
+    "id": "office-meeting-minutes",
+    "em": "receipt-text",
+    "name": "사무용 회의록 압축 노트",
+    "diff": 2,
+    "type": "사무 · 행정 전용 처방입니다. 회의 후 결정사항을 놓치기 싫은 타입입니다.",
+    "feat": [
+      "사무 · 행정 예시 데이터 프리셋",
+      "회의 내용 붙여넣기",
+      "결정·담당·마감 분리",
+      "액션아이템 체크",
+      "요약 복사"
+    ],
+    "prompt": "보고, 회의, 파일, 표 정리 흐름에 맞춰 바로 쓸 수 있게 회의 내용을 붙여넣으면 결정사항·담당자·마감일·액션아이템으로 나누어 정리하고 복사할 수 있는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 사무 · 행정 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "office"
+    ],
+    "pains": [
+      "summary",
+      "schedule",
+      "review"
+    ],
+    "outputs": [
+      "report",
+      "checklist",
+      "text"
+    ]
+  },
+  {
+    "id": "education-meeting-minutes",
+    "em": "receipt-text",
+    "name": "교육용 회의록 압축 노트",
+    "diff": 2,
+    "type": "교육 · 강의 전용 처방입니다. 회의 후 결정사항을 놓치기 싫은 타입입니다.",
+    "feat": [
+      "교육 · 강의 예시 데이터 프리셋",
+      "회의 내용 붙여넣기",
+      "결정·담당·마감 분리",
+      "액션아이템 체크",
+      "요약 복사"
+    ],
+    "prompt": "수업 자료, 피드백, 출제, 진도 관리 흐름에 맞춰 바로 쓸 수 있게 회의 내용을 붙여넣으면 결정사항·담당자·마감일·액션아이템으로 나누어 정리하고 복사할 수 있는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 교육 · 강의 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "education"
+    ],
+    "pains": [
+      "summary",
+      "schedule",
+      "review"
+    ],
+    "outputs": [
+      "report",
+      "checklist",
+      "text"
+    ]
+  },
+  {
+    "id": "office-mail-kit",
+    "em": "mail",
+    "name": "사무용 메일 초안 키트",
+    "diff": 1,
+    "type": "사무 · 행정 전용 처방입니다. 메일 첫 문장을 매번 고민하는 타입입니다.",
+    "feat": [
+      "사무 · 행정 예시 데이터 프리셋",
+      "목적별 메일 템플릿",
+      "받는 사람·날짜 변수",
+      "공손도 선택",
+      "복사"
+    ],
+    "prompt": "보고, 회의, 파일, 표 정리 흐름에 맞춰 바로 쓸 수 있게 목적별 메일 템플릿에 받는 사람·날짜·요청사항을 넣으면 공손한 메일 초안을 만들어 복사하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 사무 · 행정 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "office"
+    ],
+    "pains": [
+      "mail",
+      "repeat",
+      "template"
+    ],
+    "outputs": [
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "cs-mail-kit",
+    "em": "mail",
+    "name": "CS용 메일 초안 키트",
+    "diff": 1,
+    "type": "상담 · CS 전용 처방입니다. 메일 첫 문장을 매번 고민하는 타입입니다.",
+    "feat": [
+      "상담 · CS 예시 데이터 프리셋",
+      "목적별 메일 템플릿",
+      "받는 사람·날짜 변수",
+      "공손도 선택",
+      "복사"
+    ],
+    "prompt": "상담 기록, 응대 문구, 후속 안내 흐름에 맞춰 바로 쓸 수 있게 목적별 메일 템플릿에 받는 사람·날짜·요청사항을 넣으면 공손한 메일 초안을 만들어 복사하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 상담 · CS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "cs"
+    ],
+    "pains": [
+      "mail",
+      "repeat",
+      "template"
+    ],
+    "outputs": [
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "business-mail-kit",
+    "em": "mail",
+    "name": "매장용 메일 초안 키트",
+    "diff": 1,
+    "type": "자영업 · 매장 전용 처방입니다. 메일 첫 문장을 매번 고민하는 타입입니다.",
+    "feat": [
+      "자영업 · 매장 예시 데이터 프리셋",
+      "목적별 메일 템플릿",
+      "받는 사람·날짜 변수",
+      "공손도 선택",
+      "복사"
+    ],
+    "prompt": "예약, 주문, 재고, 손님 응대 흐름에 맞춰 바로 쓸 수 있게 목적별 메일 템플릿에 받는 사람·날짜·요청사항을 넣으면 공손한 메일 초안을 만들어 복사하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 자영업 · 매장 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "mail",
+      "repeat",
+      "template"
+    ],
+    "outputs": [
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "office-deadline-board",
+    "em": "hourglass",
+    "name": "사무용 마감 보드",
+    "diff": 2,
+    "type": "사무 · 행정 전용 처방입니다. 마감이 여기저기 흩어지는 타입입니다.",
+    "feat": [
+      "사무 · 행정 예시 데이터 프리셋",
+      "마감일 입력",
+      "D-day 표시",
+      "상태 필터",
+      "오늘 할 일 추출"
+    ],
+    "prompt": "보고, 회의, 파일, 표 정리 흐름에 맞춰 바로 쓸 수 있게 마감일과 할 일을 입력하면 D-day와 상태를 표시하고 오늘 할 일만 뽑아주는 단일 HTML 앱을 만들어줘. 로컬 저장 포함 만들어줘. 샘플 데이터와 버튼 문구는 사무 · 행정 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "office"
+    ],
+    "pains": [
+      "schedule",
+      "routine",
+      "review"
+    ],
+    "outputs": [
+      "timeline",
+      "checklist",
+      "card"
+    ]
+  },
+  {
+    "id": "education-deadline-board",
+    "em": "hourglass",
+    "name": "교육용 마감 보드",
+    "diff": 2,
+    "type": "교육 · 강의 전용 처방입니다. 마감이 여기저기 흩어지는 타입입니다.",
+    "feat": [
+      "교육 · 강의 예시 데이터 프리셋",
+      "마감일 입력",
+      "D-day 표시",
+      "상태 필터",
+      "오늘 할 일 추출"
+    ],
+    "prompt": "수업 자료, 피드백, 출제, 진도 관리 흐름에 맞춰 바로 쓸 수 있게 마감일과 할 일을 입력하면 D-day와 상태를 표시하고 오늘 할 일만 뽑아주는 단일 HTML 앱을 만들어줘. 로컬 저장 포함 만들어줘. 샘플 데이터와 버튼 문구는 교육 · 강의 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "education"
+    ],
+    "pains": [
+      "schedule",
+      "routine",
+      "review"
+    ],
+    "outputs": [
+      "timeline",
+      "checklist",
+      "card"
+    ]
+  },
+  {
+    "id": "marketing-deadline-board",
+    "em": "hourglass",
+    "name": "마케팅용 마감 보드",
+    "diff": 2,
+    "type": "마케팅 · SNS 전용 처방입니다. 마감이 여기저기 흩어지는 타입입니다.",
+    "feat": [
+      "마케팅 · SNS 예시 데이터 프리셋",
+      "마감일 입력",
+      "D-day 표시",
+      "상태 필터",
+      "오늘 할 일 추출"
+    ],
+    "prompt": "게시물 소재, 발행 일정, 반응 회고 흐름에 맞춰 바로 쓸 수 있게 마감일과 할 일을 입력하면 D-day와 상태를 표시하고 오늘 할 일만 뽑아주는 단일 HTML 앱을 만들어줘. 로컬 저장 포함 만들어줘. 샘플 데이터와 버튼 문구는 마케팅 · SNS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "marketing"
+    ],
+    "pains": [
+      "schedule",
+      "routine",
+      "review"
+    ],
+    "outputs": [
+      "timeline",
+      "checklist",
+      "card"
+    ]
+  },
+  {
+    "id": "hobby-deadline-board",
+    "em": "hourglass",
+    "name": "취미용 마감 보드",
+    "diff": 2,
+    "type": "취미 기록러 전용 처방입니다. 마감이 여기저기 흩어지는 타입입니다.",
+    "feat": [
+      "취미 기록러 예시 데이터 프리셋",
+      "마감일 입력",
+      "D-day 표시",
+      "상태 필터",
+      "오늘 할 일 추출"
+    ],
+    "prompt": "취향 수집, 기록, 루틴, 예쁜 보관 흐름에 맞춰 바로 쓸 수 있게 마감일과 할 일을 입력하면 D-day와 상태를 표시하고 오늘 할 일만 뽑아주는 단일 HTML 앱을 만들어줘. 로컬 저장 포함 만들어줘. 샘플 데이터와 버튼 문구는 취미 기록러 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "hobby"
+    ],
+    "pains": [
+      "schedule",
+      "routine",
+      "review"
+    ],
+    "outputs": [
+      "timeline",
+      "checklist",
+      "card"
+    ]
+  },
+  {
+    "id": "cs-form-builder-lite",
+    "em": "id-card",
+    "name": "CS용 정보 정리 폼 생성기",
+    "diff": 3,
+    "type": "상담 · CS 전용 처방입니다. 들어온 정보를 같은 모양으로 정리하고 싶은 타입입니다.",
+    "feat": [
+      "상담 · CS 예시 데이터 프리셋",
+      "필드 직접 추가",
+      "입력 카드 저장",
+      "CSV 내보내기",
+      "검색"
+    ],
+    "prompt": "상담 기록, 응대 문구, 후속 안내 흐름에 맞춰 바로 쓸 수 있게 필드를 직접 추가해 간단한 입력 폼을 만들고, 입력값을 카드와 CSV로 저장하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 상담 · CS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "cs"
+    ],
+    "pains": [
+      "form",
+      "template",
+      "paste"
+    ],
+    "outputs": [
+      "table",
+      "card"
+    ]
+  },
+  {
+    "id": "office-form-builder-lite",
+    "em": "id-card",
+    "name": "사무용 정보 정리 폼 생성기",
+    "diff": 3,
+    "type": "사무 · 행정 전용 처방입니다. 들어온 정보를 같은 모양으로 정리하고 싶은 타입입니다.",
+    "feat": [
+      "사무 · 행정 예시 데이터 프리셋",
+      "필드 직접 추가",
+      "입력 카드 저장",
+      "CSV 내보내기",
+      "검색"
+    ],
+    "prompt": "보고, 회의, 파일, 표 정리 흐름에 맞춰 바로 쓸 수 있게 필드를 직접 추가해 간단한 입력 폼을 만들고, 입력값을 카드와 CSV로 저장하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 사무 · 행정 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "office"
+    ],
+    "pains": [
+      "form",
+      "template",
+      "paste"
+    ],
+    "outputs": [
+      "table",
+      "card"
+    ]
+  },
+  {
+    "id": "business-form-builder-lite",
+    "em": "id-card",
+    "name": "매장용 정보 정리 폼 생성기",
+    "diff": 3,
+    "type": "자영업 · 매장 전용 처방입니다. 들어온 정보를 같은 모양으로 정리하고 싶은 타입입니다.",
+    "feat": [
+      "자영업 · 매장 예시 데이터 프리셋",
+      "필드 직접 추가",
+      "입력 카드 저장",
+      "CSV 내보내기",
+      "검색"
+    ],
+    "prompt": "예약, 주문, 재고, 손님 응대 흐름에 맞춰 바로 쓸 수 있게 필드를 직접 추가해 간단한 입력 폼을 만들고, 입력값을 카드와 CSV로 저장하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 자영업 · 매장 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "form",
+      "template",
+      "paste"
+    ],
+    "outputs": [
+      "table",
+      "card"
+    ]
+  },
+  {
+    "id": "curious-form-builder-lite",
+    "em": "id-card",
+    "name": "입문용 정보 정리 폼 생성기",
+    "diff": 3,
+    "type": "그냥 뭐든 만들어보고 싶음 전용 처방입니다. 들어온 정보를 같은 모양으로 정리하고 싶은 타입입니다.",
+    "feat": [
+      "그냥 뭐든 만들어보고 싶음 예시 데이터 프리셋",
+      "필드 직접 추가",
+      "입력 카드 저장",
+      "CSV 내보내기",
+      "검색"
+    ],
+    "prompt": "처음 만들어보는 작은 HTML 장난감 흐름에 맞춰 바로 쓸 수 있게 필드를 직접 추가해 간단한 입력 폼을 만들고, 입력값을 카드와 CSV로 저장하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 그냥 뭐든 만들어보고 싶음 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "curious"
+    ],
+    "pains": [
+      "form",
+      "template",
+      "paste"
+    ],
+    "outputs": [
+      "table",
+      "card"
+    ]
+  },
+  {
+    "id": "cs-policy-finder",
+    "em": "book-open",
+    "name": "CS용 정책 문구 찾기함",
+    "diff": 2,
+    "type": "상담 · CS 전용 처방입니다. 정책·약관 문구를 매번 찾는 시간이 아까운 타입입니다.",
+    "feat": [
+      "상담 · CS 예시 데이터 프리셋",
+      "정책 문구 저장",
+      "키워드 검색",
+      "상황 태그",
+      "복사"
+    ],
+    "prompt": "상담 기록, 응대 문구, 후속 안내 흐름에 맞춰 바로 쓸 수 있게 정책·약관·내부 기준 문구를 태그별로 저장하고 검색해서 복사할 수 있는 단일 HTML 앱을 만들어줘. 로컬 저장 포함 만들어줘. 샘플 데이터와 버튼 문구는 상담 · CS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "cs"
+    ],
+    "pains": [
+      "policy",
+      "scattered",
+      "repeat"
+    ],
+    "outputs": [
+      "text",
+      "card"
+    ]
+  },
+  {
+    "id": "office-policy-finder",
+    "em": "book-open",
+    "name": "사무용 정책 문구 찾기함",
+    "diff": 2,
+    "type": "사무 · 행정 전용 처방입니다. 정책·약관 문구를 매번 찾는 시간이 아까운 타입입니다.",
+    "feat": [
+      "사무 · 행정 예시 데이터 프리셋",
+      "정책 문구 저장",
+      "키워드 검색",
+      "상황 태그",
+      "복사"
+    ],
+    "prompt": "보고, 회의, 파일, 표 정리 흐름에 맞춰 바로 쓸 수 있게 정책·약관·내부 기준 문구를 태그별로 저장하고 검색해서 복사할 수 있는 단일 HTML 앱을 만들어줘. 로컬 저장 포함 만들어줘. 샘플 데이터와 버튼 문구는 사무 · 행정 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "office"
+    ],
+    "pains": [
+      "policy",
+      "scattered",
+      "repeat"
+    ],
+    "outputs": [
+      "text",
+      "card"
+    ]
+  },
+  {
+    "id": "cs-case-triage",
+    "em": "shield-alert",
+    "name": "CS용 케이스 분류 도우미",
+    "diff": 2,
+    "type": "상담 · CS 전용 처방입니다. 어떤 케이스인지 빠르게 라벨링하고 싶은 타입입니다.",
+    "feat": [
+      "상담 · CS 예시 데이터 프리셋",
+      "증상 버튼",
+      "우선순위 라벨",
+      "필수 확인 항목",
+      "처리 메모"
+    ],
+    "prompt": "상담 기록, 응대 문구, 후속 안내 흐름에 맞춰 바로 쓸 수 있게 고객 케이스를 증상·우선순위·필수 확인 항목으로 분류하고 처리 메모를 남기는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 상담 · CS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "cs"
+    ],
+    "pains": [
+      "triage",
+      "review",
+      "form"
+    ],
+    "outputs": [
+      "checklist",
+      "card",
+      "report"
+    ]
+  },
+  {
+    "id": "business-case-triage",
+    "em": "shield-alert",
+    "name": "매장용 케이스 분류 도우미",
+    "diff": 2,
+    "type": "자영업 · 매장 전용 처방입니다. 어떤 케이스인지 빠르게 라벨링하고 싶은 타입입니다.",
+    "feat": [
+      "자영업 · 매장 예시 데이터 프리셋",
+      "증상 버튼",
+      "우선순위 라벨",
+      "필수 확인 항목",
+      "처리 메모"
+    ],
+    "prompt": "예약, 주문, 재고, 손님 응대 흐름에 맞춰 바로 쓸 수 있게 고객 케이스를 증상·우선순위·필수 확인 항목으로 분류하고 처리 메모를 남기는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 자영업 · 매장 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "triage",
+      "review",
+      "form"
+    ],
+    "outputs": [
+      "checklist",
+      "card",
+      "report"
+    ]
+  },
+  {
+    "id": "cs-tone-switcher",
+    "em": "thermometer",
+    "name": "CS용 톤 변환 문장함",
+    "diff": 2,
+    "type": "상담 · CS 전용 처방입니다. 같은 말도 상황별 톤으로 바꾸고 싶은 타입입니다.",
+    "feat": [
+      "상담 · CS 예시 데이터 프리셋",
+      "원문 입력",
+      "친절·단호·간단 톤 선택",
+      "금지 표현 메모",
+      "복사"
+    ],
+    "prompt": "상담 기록, 응대 문구, 후속 안내 흐름에 맞춰 바로 쓸 수 있게 원문을 입력하고 친절·단호·간단 같은 톤을 고르면 문장 후보를 보여주는 단일 HTML 앱을 만들어줘. 금지 표현 메모와 복사 기능 포함 만들어줘. 샘플 데이터와 버튼 문구는 상담 · CS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "cs"
+    ],
+    "pains": [
+      "tone",
+      "feedback",
+      "repeat"
+    ],
+    "outputs": [
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "marketing-tone-switcher",
+    "em": "thermometer",
+    "name": "마케팅용 톤 변환 문장함",
+    "diff": 2,
+    "type": "마케팅 · SNS 전용 처방입니다. 같은 말도 상황별 톤으로 바꾸고 싶은 타입입니다.",
+    "feat": [
+      "마케팅 · SNS 예시 데이터 프리셋",
+      "원문 입력",
+      "친절·단호·간단 톤 선택",
+      "금지 표현 메모",
+      "복사"
+    ],
+    "prompt": "게시물 소재, 발행 일정, 반응 회고 흐름에 맞춰 바로 쓸 수 있게 원문을 입력하고 친절·단호·간단 같은 톤을 고르면 문장 후보를 보여주는 단일 HTML 앱을 만들어줘. 금지 표현 메모와 복사 기능 포함 만들어줘. 샘플 데이터와 버튼 문구는 마케팅 · SNS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "marketing"
+    ],
+    "pains": [
+      "tone",
+      "feedback",
+      "repeat"
+    ],
+    "outputs": [
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "education-tone-switcher",
+    "em": "thermometer",
+    "name": "교육용 톤 변환 문장함",
+    "diff": 2,
+    "type": "교육 · 강의 전용 처방입니다. 같은 말도 상황별 톤으로 바꾸고 싶은 타입입니다.",
+    "feat": [
+      "교육 · 강의 예시 데이터 프리셋",
+      "원문 입력",
+      "친절·단호·간단 톤 선택",
+      "금지 표현 메모",
+      "복사"
+    ],
+    "prompt": "수업 자료, 피드백, 출제, 진도 관리 흐름에 맞춰 바로 쓸 수 있게 원문을 입력하고 친절·단호·간단 같은 톤을 고르면 문장 후보를 보여주는 단일 HTML 앱을 만들어줘. 금지 표현 메모와 복사 기능 포함 만들어줘. 샘플 데이터와 버튼 문구는 교육 · 강의 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "education"
+    ],
+    "pains": [
+      "tone",
+      "feedback",
+      "repeat"
+    ],
+    "outputs": [
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "business-tone-switcher",
+    "em": "thermometer",
+    "name": "매장용 톤 변환 문장함",
+    "diff": 2,
+    "type": "자영업 · 매장 전용 처방입니다. 같은 말도 상황별 톤으로 바꾸고 싶은 타입입니다.",
+    "feat": [
+      "자영업 · 매장 예시 데이터 프리셋",
+      "원문 입력",
+      "친절·단호·간단 톤 선택",
+      "금지 표현 메모",
+      "복사"
+    ],
+    "prompt": "예약, 주문, 재고, 손님 응대 흐름에 맞춰 바로 쓸 수 있게 원문을 입력하고 친절·단호·간단 같은 톤을 고르면 문장 후보를 보여주는 단일 HTML 앱을 만들어줘. 금지 표현 메모와 복사 기능 포함 만들어줘. 샘플 데이터와 버튼 문구는 자영업 · 매장 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "tone",
+      "feedback",
+      "repeat"
+    ],
+    "outputs": [
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "marketing-ab-copy-lab",
+    "em": "flask",
+    "name": "마케팅용 A/B 카피 실험실",
+    "diff": 2,
+    "type": "마케팅 · SNS 전용 처방입니다. 문구 후보를 여러 개 뽑아 비교하고 싶은 타입입니다.",
+    "feat": [
+      "마케팅 · SNS 예시 데이터 프리셋",
+      "핵심 메시지 입력",
+      "후킹 문구 여러 개",
+      "톤별 후보",
+      "선택 기록"
+    ],
+    "prompt": "게시물 소재, 발행 일정, 반응 회고 흐름에 맞춰 바로 쓸 수 있게 핵심 메시지를 입력하면 후킹 문구와 SNS 카피 후보를 여러 개 만들고 선택한 후보를 저장하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 마케팅 · SNS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "marketing"
+    ],
+    "pains": [
+      "variant",
+      "noidea",
+      "tone"
+    ],
+    "outputs": [
+      "text",
+      "card",
+      "template"
+    ]
+  },
+  {
+    "id": "creative-ab-copy-lab",
+    "em": "flask",
+    "name": "창작용 A/B 카피 실험실",
+    "diff": 2,
+    "type": "창작 · 디자인 전용 처방입니다. 문구 후보를 여러 개 뽑아 비교하고 싶은 타입입니다.",
+    "feat": [
+      "창작 · 디자인 예시 데이터 프리셋",
+      "핵심 메시지 입력",
+      "후킹 문구 여러 개",
+      "톤별 후보",
+      "선택 기록"
+    ],
+    "prompt": "레퍼런스, 프롬프트, 작업물 정리 흐름에 맞춰 바로 쓸 수 있게 핵심 메시지를 입력하면 후킹 문구와 SNS 카피 후보를 여러 개 만들고 선택한 후보를 저장하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 창작 · 디자인 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "creative"
+    ],
+    "pains": [
+      "variant",
+      "noidea",
+      "tone"
+    ],
+    "outputs": [
+      "text",
+      "card",
+      "template"
+    ]
+  },
+  {
+    "id": "marketing-campaign-binder",
+    "em": "archive-box",
+    "name": "마케팅용 캠페인 바인더",
+    "diff": 3,
+    "type": "마케팅 · SNS 전용 처방입니다. 캠페인 자료를 한 장으로 묶고 싶은 타입입니다.",
+    "feat": [
+      "마케팅 · SNS 예시 데이터 프리셋",
+      "목표·기간·채널 정리",
+      "소재 링크 보관",
+      "발행 상태",
+      "회고 메모"
+    ],
+    "prompt": "게시물 소재, 발행 일정, 반응 회고 흐름에 맞춰 바로 쓸 수 있게 캠페인의 목표·기간·채널·소재 링크·발행 상태·회고를 한 화면에서 관리하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 마케팅 · SNS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "marketing"
+    ],
+    "pains": [
+      "campaign",
+      "schedule",
+      "report",
+      "scattered"
+    ],
+    "outputs": [
+      "timeline",
+      "report",
+      "card"
+    ]
+  },
+  {
+    "id": "marketing-insight-recap",
+    "em": "chart-line",
+    "name": "마케팅용 반응 회고 카드",
+    "diff": 2,
+    "type": "마케팅 · SNS 전용 처방입니다. 잘된 콘텐츠를 그냥 흘려보내기 아까운 타입입니다.",
+    "feat": [
+      "마케팅 · SNS 예시 데이터 프리셋",
+      "조회·반응 메모",
+      "잘된 포인트",
+      "다음 실험",
+      "카드 저장"
+    ],
+    "prompt": "게시물 소재, 발행 일정, 반응 회고 흐름에 맞춰 바로 쓸 수 있게 콘텐츠별 조회수·반응·잘된 포인트·다음 실험을 카드로 기록하고 주간 회고 리포트를 만드는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 마케팅 · SNS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "marketing"
+    ],
+    "pains": [
+      "report",
+      "norevisit"
+    ],
+    "outputs": [
+      "report",
+      "card"
+    ]
+  },
+  {
+    "id": "hobby-insight-recap",
+    "em": "chart-line",
+    "name": "취미용 반응 회고 카드",
+    "diff": 2,
+    "type": "취미 기록러 전용 처방입니다. 잘된 콘텐츠를 그냥 흘려보내기 아까운 타입입니다.",
+    "feat": [
+      "취미 기록러 예시 데이터 프리셋",
+      "조회·반응 메모",
+      "잘된 포인트",
+      "다음 실험",
+      "카드 저장"
+    ],
+    "prompt": "취향 수집, 기록, 루틴, 예쁜 보관 흐름에 맞춰 바로 쓸 수 있게 콘텐츠별 조회수·반응·잘된 포인트·다음 실험을 카드로 기록하고 주간 회고 리포트를 만드는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 취미 기록러 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "hobby"
+    ],
+    "pains": [
+      "report",
+      "norevisit"
+    ],
+    "outputs": [
+      "report",
+      "card"
+    ]
+  },
+  {
+    "id": "curious-insight-recap",
+    "em": "chart-line",
+    "name": "입문용 반응 회고 카드",
+    "diff": 2,
+    "type": "그냥 뭐든 만들어보고 싶음 전용 처방입니다. 잘된 콘텐츠를 그냥 흘려보내기 아까운 타입입니다.",
+    "feat": [
+      "그냥 뭐든 만들어보고 싶음 예시 데이터 프리셋",
+      "조회·반응 메모",
+      "잘된 포인트",
+      "다음 실험",
+      "카드 저장"
+    ],
+    "prompt": "처음 만들어보는 작은 HTML 장난감 흐름에 맞춰 바로 쓸 수 있게 콘텐츠별 조회수·반응·잘된 포인트·다음 실험을 카드로 기록하고 주간 회고 리포트를 만드는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 그냥 뭐든 만들어보고 싶음 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "curious"
+    ],
+    "pains": [
+      "report",
+      "norevisit"
+    ],
+    "outputs": [
+      "report",
+      "card"
+    ]
+  },
+  {
+    "id": "creative-asset-board",
+    "em": "image",
+    "name": "창작용 시안 보드 정리함",
+    "diff": 3,
+    "type": "창작 · 디자인 전용 처방입니다. 시안과 버전을 예쁘게 보여주고 싶은 타입입니다.",
+    "feat": [
+      "창작 · 디자인 예시 데이터 프리셋",
+      "이미지 URL·메모 카드",
+      "버전 라벨",
+      "선택 표시",
+      "공유용 보드"
+    ],
+    "prompt": "레퍼런스, 프롬프트, 작업물 정리 흐름에 맞춰 바로 쓸 수 있게 시안 이미지 URL과 메모를 카드로 정리하고 버전 라벨과 선택 표시를 할 수 있는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 창작 · 디자인 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "creative"
+    ],
+    "pains": [
+      "presentation",
+      "asset",
+      "filename"
+    ],
+    "outputs": [
+      "gallery",
+      "image",
+      "card"
+    ]
+  },
+  {
+    "id": "creative-world-bible",
+    "em": "dna",
+    "name": "창작용 설정 바이블 카드함",
+    "diff": 2,
+    "type": "창작 · 디자인 전용 처방입니다. 캐릭터·세계관 설정을 잃어버리기 싫은 타입입니다.",
+    "feat": [
+      "창작 · 디자인 예시 데이터 프리셋",
+      "캐릭터 카드",
+      "금지·고정 설정",
+      "소품·톤 태그",
+      "검색"
+    ],
+    "prompt": "레퍼런스, 프롬프트, 작업물 정리 흐름에 맞춰 바로 쓸 수 있게 캐릭터·세계관 설정을 카드로 저장하고 고정 설정, 금지 설정, 소품 태그를 검색할 수 있는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 창작 · 디자인 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "creative"
+    ],
+    "pains": [
+      "world",
+      "scattered",
+      "norevisit"
+    ],
+    "outputs": [
+      "card",
+      "gallery",
+      "template"
+    ]
+  },
+  {
+    "id": "hobby-world-bible",
+    "em": "dna",
+    "name": "취미용 설정 바이블 카드함",
+    "diff": 2,
+    "type": "취미 기록러 전용 처방입니다. 캐릭터·세계관 설정을 잃어버리기 싫은 타입입니다.",
+    "feat": [
+      "취미 기록러 예시 데이터 프리셋",
+      "캐릭터 카드",
+      "금지·고정 설정",
+      "소품·톤 태그",
+      "검색"
+    ],
+    "prompt": "취향 수집, 기록, 루틴, 예쁜 보관 흐름에 맞춰 바로 쓸 수 있게 캐릭터·세계관 설정을 카드로 저장하고 고정 설정, 금지 설정, 소품 태그를 검색할 수 있는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 취미 기록러 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "hobby"
+    ],
+    "pains": [
+      "world",
+      "scattered",
+      "norevisit"
+    ],
+    "outputs": [
+      "card",
+      "gallery",
+      "template"
+    ]
+  },
+  {
+    "id": "education-rubric-maker",
+    "em": "ruler",
+    "name": "교육용 루브릭 생성기",
+    "diff": 3,
+    "type": "교육 · 강의 전용 처방입니다. 평가기준을 매번 새로 짜는 타입입니다.",
+    "feat": [
+      "교육 · 강의 예시 데이터 프리셋",
+      "평가 항목 입력",
+      "등급별 기준",
+      "점수 계산",
+      "인쇄용 보기"
+    ],
+    "prompt": "수업 자료, 피드백, 출제, 진도 관리 흐름에 맞춰 바로 쓸 수 있게 평가 항목과 등급별 기준을 입력하면 루브릭 표를 만들고 점수 계산과 인쇄용 보기를 지원하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 교육 · 강의 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "education"
+    ],
+    "pains": [
+      "rubric",
+      "review",
+      "template"
+    ],
+    "outputs": [
+      "table",
+      "report"
+    ]
+  },
+  {
+    "id": "education-lesson-randomizer",
+    "em": "dice",
+    "name": "교육용 수업 활동 뽑기",
+    "diff": 2,
+    "type": "교육 · 강의 전용 처방입니다. 수업 활동을 가볍게 섞고 싶은 타입입니다.",
+    "feat": [
+      "교육 · 강의 예시 데이터 프리셋",
+      "활동 목록",
+      "난이도·시간 태그",
+      "랜덤 뽑기",
+      "수업안에 넣기"
+    ],
+    "prompt": "수업 자료, 피드백, 출제, 진도 관리 흐름에 맞춰 바로 쓸 수 있게 수업 활동 목록에 난이도와 소요 시간을 붙이고 조건별로 랜덤 뽑기하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 교육 · 강의 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "education"
+    ],
+    "pains": [
+      "random",
+      "noidea"
+    ],
+    "outputs": [
+      "random",
+      "card",
+      "template"
+    ]
+  },
+  {
+    "id": "education-progress-tracker",
+    "em": "calendar-days",
+    "name": "교육용 진도·숙제 트래커",
+    "diff": 2,
+    "type": "교육 · 강의 전용 처방입니다. 차시별 진도와 숙제를 놓치기 싫은 타입입니다.",
+    "feat": [
+      "교육 · 강의 예시 데이터 프리셋",
+      "차시 카드",
+      "진도 체크",
+      "숙제 메모",
+      "다음 수업 알림 문구"
+    ],
+    "prompt": "수업 자료, 피드백, 출제, 진도 관리 흐름에 맞춰 바로 쓸 수 있게 차시별 진도와 숙제를 카드로 관리하고 다음 수업 안내문을 복사할 수 있는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 교육 · 강의 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "education"
+    ],
+    "pains": [
+      "schedule",
+      "summary",
+      "mail"
+    ],
+    "outputs": [
+      "timeline",
+      "checklist",
+      "text"
+    ]
+  },
+  {
+    "id": "business-menu-card",
+    "em": "wallet",
+    "name": "매장용 메뉴·가격표 카드기",
+    "diff": 2,
+    "type": "자영업 · 매장 전용 처방입니다. 가격표를 자주 고쳐야 하는 타입입니다.",
+    "feat": [
+      "자영업 · 매장 예시 데이터 프리셋",
+      "메뉴명·가격 입력",
+      "카테고리 정리",
+      "예쁜 카드 보기",
+      "PNG 저장"
+    ],
+    "prompt": "예약, 주문, 재고, 손님 응대 흐름에 맞춰 바로 쓸 수 있게 메뉴명과 가격을 입력하면 카테고리별 가격표 카드로 정리하고 PNG로 저장할 수 있는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 자영업 · 매장 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "menu",
+      "pretty",
+      "repeat"
+    ],
+    "outputs": [
+      "image",
+      "card",
+      "table"
+    ]
+  },
+  {
+    "id": "business-sales-recap",
+    "em": "chart-line",
+    "name": "매장용 매출 메모 리포트",
+    "diff": 3,
+    "type": "자영업 · 매장 전용 처방입니다. 매출 흐름을 감이 아니라 기록으로 보고 싶은 타입입니다.",
+    "feat": [
+      "자영업 · 매장 예시 데이터 프리셋",
+      "일자별 매출 입력",
+      "인기 품목 메모",
+      "간단 통계",
+      "주간 리포트"
+    ],
+    "prompt": "예약, 주문, 재고, 손님 응대 흐름에 맞춰 바로 쓸 수 있게 일자별 매출과 인기 품목을 입력하면 간단 통계와 주간 리포트를 보여주는 단일 HTML 앱을 만들어줘. 로컬 저장 포함 만들어줘. 샘플 데이터와 버튼 문구는 자영업 · 매장 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "report",
+      "finance",
+      "excel"
+    ],
+    "outputs": [
+      "report",
+      "table"
+    ]
+  },
+  {
+    "id": "business-expense-pocket",
+    "em": "receipt-text",
+    "name": "매장용 지출 영수증 포켓",
+    "diff": 2,
+    "type": "자영업 · 매장 전용 처방입니다. 영수증과 지출 메모가 여기저기 흩어지는 타입입니다.",
+    "feat": [
+      "자영업 · 매장 예시 데이터 프리셋",
+      "지출 항목 입력",
+      "카테고리 태그",
+      "월별 합계",
+      "CSV 내보내기"
+    ],
+    "prompt": "예약, 주문, 재고, 손님 응대 흐름에 맞춰 바로 쓸 수 있게 지출 항목과 카테고리를 입력해 월별 합계를 보여주고 CSV로 내보내는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 자영업 · 매장 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "finance",
+      "scattered",
+      "excel"
+    ],
+    "outputs": [
+      "table",
+      "report"
+    ]
+  },
+  {
+    "id": "office-expense-pocket",
+    "em": "receipt-text",
+    "name": "사무용 지출 영수증 포켓",
+    "diff": 2,
+    "type": "사무 · 행정 전용 처방입니다. 영수증과 지출 메모가 여기저기 흩어지는 타입입니다.",
+    "feat": [
+      "사무 · 행정 예시 데이터 프리셋",
+      "지출 항목 입력",
+      "카테고리 태그",
+      "월별 합계",
+      "CSV 내보내기"
+    ],
+    "prompt": "보고, 회의, 파일, 표 정리 흐름에 맞춰 바로 쓸 수 있게 지출 항목과 카테고리를 입력해 월별 합계를 보여주고 CSV로 내보내는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 사무 · 행정 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "office"
+    ],
+    "pains": [
+      "finance",
+      "scattered",
+      "excel"
+    ],
+    "outputs": [
+      "table",
+      "report"
+    ]
+  },
+  {
+    "id": "hobby-expense-pocket",
+    "em": "receipt-text",
+    "name": "취미용 지출 영수증 포켓",
+    "diff": 2,
+    "type": "취미 기록러 전용 처방입니다. 영수증과 지출 메모가 여기저기 흩어지는 타입입니다.",
+    "feat": [
+      "취미 기록러 예시 데이터 프리셋",
+      "지출 항목 입력",
+      "카테고리 태그",
+      "월별 합계",
+      "CSV 내보내기"
+    ],
+    "prompt": "취향 수집, 기록, 루틴, 예쁜 보관 흐름에 맞춰 바로 쓸 수 있게 지출 항목과 카테고리를 입력해 월별 합계를 보여주고 CSV로 내보내는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 취미 기록러 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "hobby"
+    ],
+    "pains": [
+      "finance",
+      "scattered",
+      "excel"
+    ],
+    "outputs": [
+      "table",
+      "report"
+    ]
+  },
+  {
+    "id": "business-customer-coupon",
+    "em": "gift",
+    "name": "매장용 단골 쿠폰 메모장",
+    "diff": 2,
+    "type": "자영업 · 매장 전용 처방입니다. 단골·쿠폰·이벤트를 가볍게 챙기고 싶은 타입입니다.",
+    "feat": [
+      "자영업 · 매장 예시 데이터 프리셋",
+      "고객 메모",
+      "쿠폰 상태",
+      "방문 기록",
+      "안내문 복사"
+    ],
+    "prompt": "예약, 주문, 재고, 손님 응대 흐름에 맞춰 바로 쓸 수 있게 고객 메모와 쿠폰 상태, 방문 기록을 관리하고 안내문을 복사할 수 있는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 자영업 · 매장 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "customer",
+      "norevisit",
+      "mail"
+    ],
+    "outputs": [
+      "card",
+      "checklist",
+      "text"
+    ]
+  },
+  {
+    "id": "hobby-collection-shelf",
+    "em": "basket",
+    "name": "취미용 취향 수집 선반",
+    "diff": 2,
+    "type": "취미 기록러 전용 처방입니다. 수집품과 취향 목록을 예쁘게 모으고 싶은 타입입니다.",
+    "feat": [
+      "취미 기록러 예시 데이터 프리셋",
+      "아이템 카드",
+      "별점·태그",
+      "갤러리 보기",
+      "랜덤 추천"
+    ],
+    "prompt": "취향 수집, 기록, 루틴, 예쁜 보관 흐름에 맞춰 바로 쓸 수 있게 수집품이나 취향 목록을 카드로 저장하고 별점·태그·갤러리 보기·랜덤 추천을 지원하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 취미 기록러 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "hobby"
+    ],
+    "pains": [
+      "collection",
+      "pretty",
+      "random"
+    ],
+    "outputs": [
+      "gallery",
+      "card",
+      "random"
+    ]
+  },
+  {
+    "id": "curious-collection-shelf",
+    "em": "basket",
+    "name": "입문용 취향 수집 선반",
+    "diff": 2,
+    "type": "그냥 뭐든 만들어보고 싶음 전용 처방입니다. 수집품과 취향 목록을 예쁘게 모으고 싶은 타입입니다.",
+    "feat": [
+      "그냥 뭐든 만들어보고 싶음 예시 데이터 프리셋",
+      "아이템 카드",
+      "별점·태그",
+      "갤러리 보기",
+      "랜덤 추천"
+    ],
+    "prompt": "처음 만들어보는 작은 HTML 장난감 흐름에 맞춰 바로 쓸 수 있게 수집품이나 취향 목록을 카드로 저장하고 별점·태그·갤러리 보기·랜덤 추천을 지원하는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 그냥 뭐든 만들어보고 싶음 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "curious"
+    ],
+    "pains": [
+      "collection",
+      "pretty",
+      "random"
+    ],
+    "outputs": [
+      "gallery",
+      "card",
+      "random"
+    ]
+  },
+  {
+    "id": "hobby-challenge-tracker",
+    "em": "flame",
+    "name": "취미용 취미 챌린지 트래커",
+    "diff": 2,
+    "type": "취미 기록러 전용 처방입니다. 루틴과 챌린지를 작게 이어가고 싶은 타입입니다.",
+    "feat": [
+      "취미 기록러 예시 데이터 프리셋",
+      "챌린지 목록",
+      "연속일 표시",
+      "오늘 체크",
+      "회고 카드"
+    ],
+    "prompt": "취향 수집, 기록, 루틴, 예쁜 보관 흐름에 맞춰 바로 쓸 수 있게 취미 챌린지를 등록하고 오늘 체크, 연속일 표시, 회고 카드를 보여주는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 취미 기록러 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "hobby"
+    ],
+    "pains": [
+      "routine",
+      "norevisit"
+    ],
+    "outputs": [
+      "checklist",
+      "timeline",
+      "card"
+    ]
+  },
+  {
+    "id": "curious-challenge-tracker",
+    "em": "flame",
+    "name": "입문용 취미 챌린지 트래커",
+    "diff": 2,
+    "type": "그냥 뭐든 만들어보고 싶음 전용 처방입니다. 루틴과 챌린지를 작게 이어가고 싶은 타입입니다.",
+    "feat": [
+      "그냥 뭐든 만들어보고 싶음 예시 데이터 프리셋",
+      "챌린지 목록",
+      "연속일 표시",
+      "오늘 체크",
+      "회고 카드"
+    ],
+    "prompt": "처음 만들어보는 작은 HTML 장난감 흐름에 맞춰 바로 쓸 수 있게 취미 챌린지를 등록하고 오늘 체크, 연속일 표시, 회고 카드를 보여주는 단일 HTML 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 그냥 뭐든 만들어보고 싶음 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "curious"
+    ],
+    "pains": [
+      "routine",
+      "norevisit"
+    ],
+    "outputs": [
+      "checklist",
+      "timeline",
+      "card"
+    ]
+  },
+  {
+    "id": "curious-mini-launcher",
+    "em": "folder",
+    "name": "입문용 내 미니앱 런처",
+    "diff": 3,
+    "type": "그냥 뭐든 만들어보고 싶음 전용 처방입니다. 작은 도구들을 한 화면에 모아두고 싶은 타입입니다.",
+    "feat": [
+      "그냥 뭐든 만들어보고 싶음 예시 데이터 프리셋",
+      "도구 카드",
+      "링크·설명 저장",
+      "태그 필터",
+      "즐겨찾기"
+    ],
+    "prompt": "처음 만들어보는 작은 HTML 장난감 흐름에 맞춰 바로 쓸 수 있게 내가 만든 작은 HTML 도구들을 카드로 등록하고 링크·설명·태그·즐겨찾기로 관리하는 단일 HTML 런처 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 그냥 뭐든 만들어보고 싶음 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "curious"
+    ],
+    "pains": [
+      "launcher",
+      "scattered",
+      "recommend"
+    ],
+    "outputs": [
+      "card",
+      "gallery"
+    ]
+  },
+  {
+    "id": "office-mini-launcher",
+    "em": "folder",
+    "name": "사무용 내 미니앱 런처",
+    "diff": 3,
+    "type": "사무 · 행정 전용 처방입니다. 작은 도구들을 한 화면에 모아두고 싶은 타입입니다.",
+    "feat": [
+      "사무 · 행정 예시 데이터 프리셋",
+      "도구 카드",
+      "링크·설명 저장",
+      "태그 필터",
+      "즐겨찾기"
+    ],
+    "prompt": "보고, 회의, 파일, 표 정리 흐름에 맞춰 바로 쓸 수 있게 내가 만든 작은 HTML 도구들을 카드로 등록하고 링크·설명·태그·즐겨찾기로 관리하는 단일 HTML 런처 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 사무 · 행정 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "office"
+    ],
+    "pains": [
+      "launcher",
+      "scattered",
+      "recommend"
+    ],
+    "outputs": [
+      "card",
+      "gallery"
+    ]
+  },
+  {
+    "id": "hobby-mini-launcher",
+    "em": "folder",
+    "name": "취미용 내 미니앱 런처",
+    "diff": 3,
+    "type": "취미 기록러 전용 처방입니다. 작은 도구들을 한 화면에 모아두고 싶은 타입입니다.",
+    "feat": [
+      "취미 기록러 예시 데이터 프리셋",
+      "도구 카드",
+      "링크·설명 저장",
+      "태그 필터",
+      "즐겨찾기"
+    ],
+    "prompt": "취향 수집, 기록, 루틴, 예쁜 보관 흐름에 맞춰 바로 쓸 수 있게 내가 만든 작은 HTML 도구들을 카드로 등록하고 링크·설명·태그·즐겨찾기로 관리하는 단일 HTML 런처 앱을 만들어줘 만들어줘. 샘플 데이터와 버튼 문구는 취미 기록러 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "hobby"
+    ],
+    "pains": [
+      "launcher",
+      "scattered",
+      "recommend"
+    ],
+    "outputs": [
+      "card",
+      "gallery"
+    ]
+  },
+  {
+    "id": "curious-recommend-flow",
+    "em": "puzzle",
+    "name": "입문용 맞춤 추천 플로우",
+    "diff": 3,
+    "type": "그냥 뭐든 만들어보고 싶음 전용 처방입니다. 선택지를 누르면 결과가 갈리는 장난감을 만들고 싶은 타입입니다.",
+    "feat": [
+      "그냥 뭐든 만들어보고 싶음 예시 데이터 프리셋",
+      "질문 단계 만들기",
+      "선택지별 점수",
+      "결과 카드",
+      "데이터 직접 수정"
+    ],
+    "prompt": "처음 만들어보는 작은 HTML 장난감 흐름에 맞춰 바로 쓸 수 있게 질문 단계와 선택지별 점수로 결과 카드를 추천하는 단일 HTML 앱을 만들어줘. 데이터는 JS 배열로 쉽게 수정 가능하게 해줘 만들어줘. 샘플 데이터와 버튼 문구는 그냥 뭐든 만들어보고 싶음 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "curious"
+    ],
+    "pains": [
+      "recommend",
+      "toy",
+      "noidea"
+    ],
+    "outputs": [
+      "card",
+      "random",
+      "template"
+    ]
+  },
+  {
+    "id": "marketing-recommend-flow",
+    "em": "puzzle",
+    "name": "마케팅용 맞춤 추천 플로우",
+    "diff": 3,
+    "type": "마케팅 · SNS 전용 처방입니다. 선택지를 누르면 결과가 갈리는 장난감을 만들고 싶은 타입입니다.",
+    "feat": [
+      "마케팅 · SNS 예시 데이터 프리셋",
+      "질문 단계 만들기",
+      "선택지별 점수",
+      "결과 카드",
+      "데이터 직접 수정"
+    ],
+    "prompt": "게시물 소재, 발행 일정, 반응 회고 흐름에 맞춰 바로 쓸 수 있게 질문 단계와 선택지별 점수로 결과 카드를 추천하는 단일 HTML 앱을 만들어줘. 데이터는 JS 배열로 쉽게 수정 가능하게 해줘 만들어줘. 샘플 데이터와 버튼 문구는 마케팅 · SNS 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "marketing"
+    ],
+    "pains": [
+      "recommend",
+      "toy",
+      "noidea"
+    ],
+    "outputs": [
+      "card",
+      "random",
+      "template"
+    ]
+  },
+  {
+    "id": "education-recommend-flow",
+    "em": "puzzle",
+    "name": "교육용 맞춤 추천 플로우",
+    "diff": 3,
+    "type": "교육 · 강의 전용 처방입니다. 선택지를 누르면 결과가 갈리는 장난감을 만들고 싶은 타입입니다.",
+    "feat": [
+      "교육 · 강의 예시 데이터 프리셋",
+      "질문 단계 만들기",
+      "선택지별 점수",
+      "결과 카드",
+      "데이터 직접 수정"
+    ],
+    "prompt": "수업 자료, 피드백, 출제, 진도 관리 흐름에 맞춰 바로 쓸 수 있게 질문 단계와 선택지별 점수로 결과 카드를 추천하는 단일 HTML 앱을 만들어줘. 데이터는 JS 배열로 쉽게 수정 가능하게 해줘 만들어줘. 샘플 데이터와 버튼 문구는 교육 · 강의 상황에 맞춰 넣어줘.",
+    "jobs": [
+      "education"
+    ],
+    "pains": [
+      "recommend",
+      "toy",
+      "noidea"
+    ],
+    "outputs": [
+      "card",
+      "random",
+      "template"
+    ]
+  },
+  {
+    "id": "n-of-approve",
+    "em": "badge-check",
+    "name": "결재 추적판",
+    "diff": 2,
+    "type": "승인이 어디서 멈췄는지 놓치는 타입입니다.",
+    "feat": [
+      "안건별 결재 단계",
+      "현재 상태 표시",
+      "대기 항목 강조",
+      "오늘 처리 내역 저장"
+    ],
+    "prompt": "안건마다 결재 단계를 만들어 현재 어디까지 승인됐는지 표시하고 대기 중인 항목을 강조하는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "office"
+    ],
+    "pains": [
+      "approve",
+      "schedule3"
+    ],
+    "outputs": [
+      "checklist",
+      "table"
+    ]
+  },
+  {
+    "id": "n-of-minutes",
+    "em": "file-text",
+    "name": "회의록 정리기",
+    "diff": 2,
+    "type": "회의 끝나고 정리에 시간을 다 쓰는 타입입니다.",
+    "feat": [
+      "안건·결정·할 일 칸",
+      "담당자 태그",
+      "요약 자동 묶기",
+      "마크다운 복사"
+    ],
+    "prompt": "회의 안건·결정사항·할 일을 칸을 나눠 입력하면 담당자별로 묶어 회의록 형식으로 정리해 복사할 수 있는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "office"
+    ],
+    "pains": [
+      "minutes"
+    ],
+    "outputs": [
+      "template",
+      "report"
+    ]
+  },
+  {
+    "id": "n-of-contacts",
+    "em": "id-card",
+    "name": "명함·연락처 정리함",
+    "diff": 2,
+    "type": "연락처가 메신저·메일·명함에 흩어진 타입입니다.",
+    "feat": [
+      "이름·소속·연락처 저장",
+      "태그 분류",
+      "키워드 검색",
+      "이름 규칙 메모"
+    ],
+    "prompt": "이름·소속·연락처·메모를 저장하고 태그로 분류해 검색하는 단일 HTML 연락처 앱을 만들어줘. 로컬 저장과 CSV 내보내기 포함.",
+    "jobs": [
+      "office"
+    ],
+    "pains": [
+      "contacts",
+      "naming"
+    ],
+    "outputs": [
+      "table",
+      "card"
+    ]
+  },
+  {
+    "id": "n-bz-stock",
+    "em": "archive-box",
+    "name": "재고 간단 장부",
+    "diff": 2,
+    "type": "재고를 머릿속으로만 세는 타입입니다.",
+    "feat": [
+      "품목·수량 기록",
+      "부족 임박 표시",
+      "입출고 메모",
+      "가격표 동기화"
+    ],
+    "prompt": "품목과 수량을 기록하고 정해둔 기준 이하로 떨어지면 부족으로 표시하는 단일 HTML 재고 장부 앱을 만들어줘. 입출고 메모와 로컬 저장 포함.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "invstock",
+      "menuprice"
+    ],
+    "outputs": [
+      "table",
+      "card"
+    ]
+  },
+  {
+    "id": "n-bz-resv",
+    "em": "calendar-days",
+    "name": "예약·노쇼 관리판",
+    "diff": 2,
+    "type": "예약을 메모장으로 관리하다 노쇼를 놓치는 타입입니다.",
+    "feat": [
+      "날짜·시간·인원 예약",
+      "상태(확정/노쇼) 표시",
+      "오늘 예약 모아보기",
+      "공유용 링크 생성"
+    ],
+    "prompt": "날짜·시간·인원으로 예약을 등록하고 확정·노쇼 상태를 표시하며 오늘 예약을 모아 보여주는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "reservation2"
+    ],
+    "outputs": [
+      "timeline",
+      "link"
+    ]
+  },
+  {
+    "id": "n-bz-shift",
+    "em": "clipboard-list",
+    "name": "근무표 짜기",
+    "diff": 2,
+    "type": "직원 근무표를 매번 손으로 그리는 타입입니다.",
+    "feat": [
+      "요일·시간대 배치",
+      "직원별 색상",
+      "중복·공백 경고",
+      "주간 표 복사"
+    ],
+    "prompt": "직원을 요일·시간대에 배치해 주간 근무표를 만들고 중복이나 빈 시간대를 경고하는 단일 HTML 앱을 만들어줘. 표 복사와 로컬 저장 포함.",
+    "jobs": [
+      "business"
+    ],
+    "pains": [
+      "shifts",
+      "regulars"
+    ],
+    "outputs": [
+      "table",
+      "template"
+    ]
+  },
+  {
+    "id": "n-cs-faq",
+    "em": "book-open",
+    "name": "FAQ 모음집",
+    "diff": 1,
+    "type": "같은 질문에 매번 다시 답을 찾는 타입입니다.",
+    "feat": [
+      "질문·답변 저장",
+      "카테고리 분류",
+      "키워드 검색",
+      "답변 복사"
+    ],
+    "prompt": "자주 묻는 질문과 답변을 카테고리별로 저장하고 키워드로 검색해 복사하는 단일 HTML FAQ 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "cs"
+    ],
+    "pains": [
+      "faq2",
+      "macro"
+    ],
+    "outputs": [
+      "card",
+      "text"
+    ]
+  },
+  {
+    "id": "n-cs-track",
+    "em": "clipboard-list",
+    "name": "처리 진행 추적판",
+    "diff": 2,
+    "type": "문의를 어디까지 처리했는지 놓치는 타입입니다.",
+    "feat": [
+      "문의 카드",
+      "접수/처리중/완료 상태",
+      "담당자 표시",
+      "오늘 처리 건수"
+    ],
+    "prompt": "고객 문의를 카드로 적고 접수·처리중·완료 상태로 옮기는 단일 HTML 추적 보드 앱을 만들어줘. 담당자 표시와 로컬 저장 포함.",
+    "jobs": [
+      "cs"
+    ],
+    "pains": [
+      "escalate"
+    ],
+    "outputs": [
+      "checklist",
+      "card"
+    ]
+  },
+  {
+    "id": "n-cs-macro",
+    "em": "repeat",
+    "name": "매크로 답변 서랍",
+    "diff": 2,
+    "type": "상황마다 비슷한 답을 새로 쓰는 타입입니다.",
+    "feat": [
+      "상황별 답변 저장",
+      "변수 자동 채우기",
+      "즐겨찾기",
+      "복사 버튼"
+    ],
+    "prompt": "상황별 매크로 답변을 저장하고 고객명 같은 변수를 채워 복사할 수 있는 단일 HTML 앱을 만들어줘. 즐겨찾기와 로컬 저장 포함.",
+    "jobs": [
+      "cs"
+    ],
+    "pains": [
+      "macro"
+    ],
+    "outputs": [
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "n-cs-voc",
+    "em": "badge-check",
+    "name": "고객 피드백 수집함",
+    "diff": 2,
+    "type": "피드백을 모아 정리할 곳이 없는 타입입니다.",
+    "feat": [
+      "칭찬·불만 분류",
+      "태그·키워드",
+      "월별 모아보기",
+      "요약 리포트"
+    ],
+    "prompt": "고객 피드백을 칭찬·불만으로 분류하고 태그를 달아 월별로 모아 요약 리포트를 만드는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "cs"
+    ],
+    "pains": [
+      "vocrecord"
+    ],
+    "outputs": [
+      "table",
+      "report"
+    ]
+  },
+  {
+    "id": "n-cs-hand",
+    "em": "send-mail",
+    "name": "인수인계 메모판",
+    "diff": 1,
+    "type": "교대 때 인수인계 메모가 사라지는 타입입니다.",
+    "feat": [
+      "미처리·주의 항목",
+      "담당 교대 기록",
+      "중요 표시",
+      "오늘 메모 복사"
+    ],
+    "prompt": "교대 인수인계용으로 미처리·주의 항목을 적고 중요 표시를 해 다음 담당자에게 넘길 메모를 복사하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "cs"
+    ],
+    "pains": [
+      "shiftlog"
+    ],
+    "outputs": [
+      "text",
+      "card"
+    ]
+  },
+  {
+    "id": "n-cs-claim",
+    "em": "shield-alert",
+    "name": "클레임 정리 시트",
+    "diff": 2,
+    "type": "반복되는 클레임 유형이 정리 안 되는 타입입니다.",
+    "feat": [
+      "클레임 유형 분류",
+      "빈도 집계",
+      "대응 문구 연결",
+      "주간 요약"
+    ],
+    "prompt": "클레임을 유형별로 분류하고 빈도를 집계하며 유형마다 대응 문구를 연결해 두는 단일 HTML 앱을 만들어줘. 주간 요약과 로컬 저장 포함.",
+    "jobs": [
+      "cs"
+    ],
+    "pains": [
+      "escalate",
+      "vocrecord"
+    ],
+    "outputs": [
+      "table",
+      "report"
+    ]
+  },
+  {
+    "id": "n-mk-hash",
+    "em": "hash",
+    "name": "해시태그 세트 보관함",
+    "diff": 1,
+    "type": "매번 해시태그를 처음부터 고르는 타입입니다.",
+    "feat": [
+      "주제별 태그 세트",
+      "원클릭 복사",
+      "길이·개수 표시",
+      "UTM 링크 생성"
+    ],
+    "prompt": "주제별로 해시태그 세트를 저장해 한 번에 복사하고, 간단한 UTM 링크도 만들어주는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "marketing"
+    ],
+    "pains": [
+      "hashtag",
+      "utm"
+    ],
+    "outputs": [
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "n-mk-cal",
+    "em": "calendar-days",
+    "name": "콘텐츠 캘린더",
+    "diff": 2,
+    "type": "발행 일정을 머릿속으로만 굴리는 타입입니다.",
+    "feat": [
+      "발행일·채널 배치",
+      "상태(초안/예약/발행)",
+      "이번 주 보기",
+      "항목 복사"
+    ],
+    "prompt": "콘텐츠를 발행일과 채널에 배치하고 초안·예약·발행 상태로 관리하는 단일 HTML 캘린더 앱을 만들어줘. 이번 주 보기와 로컬 저장 포함.",
+    "jobs": [
+      "marketing"
+    ],
+    "pains": [
+      "calendar2"
+    ],
+    "outputs": [
+      "timeline",
+      "checklist"
+    ]
+  },
+  {
+    "id": "n-mk-ab",
+    "em": "sliders",
+    "name": "A/B 문구 비교판",
+    "diff": 2,
+    "type": "어떤 문구가 나은지 감으로만 정하는 타입입니다.",
+    "feat": [
+      "A·B 문구 입력",
+      "평가 메모",
+      "타겟·톤 태그",
+      "승자 표시"
+    ],
+    "prompt": "두 가지 문구안을 나란히 입력하고 타겟·톤을 태그로 달아 평가 메모와 함께 비교하는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "marketing"
+    ],
+    "pains": [
+      "abtest",
+      "persona"
+    ],
+    "outputs": [
+      "table",
+      "card"
+    ]
+  },
+  {
+    "id": "n-cr-pal",
+    "em": "palette",
+    "name": "팔레트 생성기",
+    "diff": 2,
+    "type": "컬러 조합을 매번 새로 찾는 타입입니다.",
+    "feat": [
+      "베이스 색 입력",
+      "조합 자동 추천",
+      "HEX 복사",
+      "팔레트 저장"
+    ],
+    "prompt": "기준 색을 입력하면 어울리는 조합을 추천하고 HEX 값을 복사할 수 있는 단일 HTML 팔레트 앱을 만들어줘. 저장한 팔레트 갤러리 포함.",
+    "jobs": [
+      "creative"
+    ],
+    "pains": [
+      "palette2",
+      "moodboard"
+    ],
+    "outputs": [
+      "image",
+      "gallery"
+    ]
+  },
+  {
+    "id": "n-cr-name",
+    "em": "sparkles",
+    "name": "이름 짓기 룰렛",
+    "diff": 2,
+    "type": "브랜드·작업물 이름이 안 떠오르는 타입입니다.",
+    "feat": [
+      "키워드·톤 입력",
+      "조합 랜덤 생성",
+      "마음에 든 이름 저장",
+      "복사"
+    ],
+    "prompt": "키워드와 분위기를 입력하면 이름 후보를 랜덤으로 조합해 보여주고 마음에 든 걸 저장하는 단일 HTML 네이밍 앱을 만들어줘.",
+    "jobs": [
+      "creative"
+    ],
+    "pains": [
+      "naming2"
+    ],
+    "outputs": [
+      "random",
+      "text"
+    ]
+  },
+  {
+    "id": "n-cr-mood",
+    "em": "image",
+    "name": "무드보드 보관함",
+    "diff": 2,
+    "type": "레퍼런스가 폴더마다 흩어진 타입입니다.",
+    "feat": [
+      "이미지 링크·메모",
+      "태그 분류",
+      "보드별 묶기",
+      "갤러리 보기"
+    ],
+    "prompt": "레퍼런스 이미지 링크와 메모를 태그로 분류해 보드별로 묶어 갤러리로 보는 단일 HTML 무드보드 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "creative"
+    ],
+    "pains": [
+      "moodboard"
+    ],
+    "outputs": [
+      "gallery",
+      "card"
+    ]
+  },
+  {
+    "id": "n-cr-font",
+    "em": "book-open",
+    "name": "폰트 짝 추천판",
+    "diff": 2,
+    "type": "폰트 페어링이 늘 헷갈리는 타입입니다.",
+    "feat": [
+      "제목·본문 후보",
+      "미리보기",
+      "조합 저장",
+      "메모"
+    ],
+    "prompt": "제목용·본문용 폰트를 골라 미리보기로 짝을 맞춰 보고 마음에 든 조합을 저장하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "creative"
+    ],
+    "pains": [
+      "font2"
+    ],
+    "outputs": [
+      "card"
+    ]
+  },
+  {
+    "id": "n-cr-port",
+    "em": "archive-box",
+    "name": "작업 기록 포트폴리오",
+    "diff": 2,
+    "type": "작업물을 남겨두지 않는 타입입니다.",
+    "feat": [
+      "작업 카드",
+      "날짜·태그",
+      "갤러리 보기",
+      "요약 내보내기"
+    ],
+    "prompt": "작업물을 이미지·메모·태그로 카드처럼 기록하고 갤러리로 보며 포트폴리오 요약을 내보내는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "creative"
+    ],
+    "pains": [
+      "portfolio"
+    ],
+    "outputs": [
+      "gallery",
+      "report"
+    ]
+  },
+  {
+    "id": "n-ed-quiz",
+    "em": "check-square",
+    "name": "퀴즈 메이커",
+    "diff": 2,
+    "type": "문제를 매번 손으로 만드는 타입입니다.",
+    "feat": [
+      "문항·보기 입력",
+      "정답 표시",
+      "풀이 모드",
+      "결과 채점"
+    ],
+    "prompt": "객관식·OX 문항을 입력해 퀴즈를 만들고 풀이 모드에서 자동 채점해 결과를 보여주는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "education"
+    ],
+    "pains": [
+      "quizmake"
+    ],
+    "outputs": [
+      "checklist",
+      "report"
+    ]
+  },
+  {
+    "id": "n-ed-att",
+    "em": "clipboard-list",
+    "name": "출석·진도 체크판",
+    "diff": 1,
+    "type": "출석과 진도를 종이로 관리하는 타입입니다.",
+    "feat": [
+      "학생 목록",
+      "날짜별 출석",
+      "진도 표시",
+      "요약 표"
+    ],
+    "prompt": "학생 목록을 만들어 날짜별 출석과 진도를 체크하고 요약 표를 보여주는 단일 HTML 앱을 만들어줘. 로컬 저장과 CSV 내보내기 포함.",
+    "jobs": [
+      "education"
+    ],
+    "pains": [
+      "attendance"
+    ],
+    "outputs": [
+      "checklist",
+      "table"
+    ]
+  },
+  {
+    "id": "n-ed-fb",
+    "em": "message-square",
+    "name": "피드백 코멘트 서랍",
+    "diff": 2,
+    "type": "비슷한 피드백을 매번 새로 쓰는 타입입니다.",
+    "feat": [
+      "상황별 코멘트 저장",
+      "학생 이름 변수",
+      "즐겨찾기",
+      "복사"
+    ],
+    "prompt": "자주 쓰는 피드백 코멘트를 상황별로 저장하고 학생 이름을 채워 복사하는 단일 HTML 앱을 만들어줘. 즐겨찾기와 로컬 저장 포함.",
+    "jobs": [
+      "education"
+    ],
+    "pains": [
+      "feedback2"
+    ],
+    "outputs": [
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "n-ed-gloss",
+    "em": "book-open",
+    "name": "용어 카드 정리함",
+    "diff": 2,
+    "type": "용어·개념이 흩어져 복습이 안 되는 타입입니다.",
+    "feat": [
+      "용어·뜻 카드",
+      "과목 태그",
+      "플래시카드 모드",
+      "활동 타이머"
+    ],
+    "prompt": "용어와 뜻을 카드로 저장하고 플래시카드 모드로 복습하며 간단한 활동 타이머를 붙인 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "education"
+    ],
+    "pains": [
+      "glossary",
+      "timer2"
+    ],
+    "outputs": [
+      "card",
+      "gallery"
+    ]
+  },
+  {
+    "id": "n-hb-coll",
+    "em": "archive-box",
+    "name": "수집품 진열장",
+    "diff": 2,
+    "type": "수집품 목록이 없어 중복 구매하는 타입입니다.",
+    "feat": [
+      "품목·상태 기록",
+      "태그·정렬",
+      "갤러리 보기",
+      "위시리스트"
+    ],
+    "prompt": "수집품을 품목·상태·메모로 기록하고 태그로 정렬해 갤러리로 보는 단일 HTML 앱을 만들어줘. 위시리스트와 로컬 저장 포함.",
+    "jobs": [
+      "hobby"
+    ],
+    "pains": [
+      "collection2",
+      "wishlist2"
+    ],
+    "outputs": [
+      "gallery",
+      "table"
+    ]
+  },
+  {
+    "id": "n-hb-back",
+    "em": "clipboard-list",
+    "name": "볼거리 백로그",
+    "diff": 2,
+    "type": "볼·읽을 게 쌓이기만 하는 타입입니다.",
+    "feat": [
+      "목록·상태(예정/진행/완료)",
+      "별점·감상",
+      "태그 분류",
+      "랜덤 추천"
+    ],
+    "prompt": "보거나 읽을 목록을 예정·진행·완료로 관리하고 별점과 감상을 남기며 랜덤으로 하나 골라주는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "hobby"
+    ],
+    "pains": [
+      "backlog",
+      "rating"
+    ],
+    "outputs": [
+      "checklist",
+      "card"
+    ]
+  },
+  {
+    "id": "n-cu-roll",
+    "em": "dice",
+    "name": "결정 룰렛",
+    "diff": 1,
+    "type": "고를 게 많아 못 정하는 타입입니다.",
+    "feat": [
+      "선택지 입력",
+      "룰렛·뽑기",
+      "가중치 옵션",
+      "결과 기록"
+    ],
+    "prompt": "선택지를 입력해 룰렛으로 하나 뽑아주는 단일 HTML 앱을 만들어줘. 가중치 옵션과 최근 결과 기록 포함.",
+    "jobs": [
+      "curious"
+    ],
+    "pains": [
+      "pickrandom",
+      "decision"
+    ],
+    "outputs": [
+      "random"
+    ]
+  },
+  {
+    "id": "n-cu-count",
+    "em": "calculator",
+    "name": "만능 카운터",
+    "diff": 1,
+    "type": "뭔가 셀 일이 잦은데 도구가 없는 타입입니다.",
+    "feat": [
+      "여러 카운터",
+      "+/- 버튼",
+      "목표값 표시",
+      "초기화"
+    ],
+    "prompt": "여러 개의 카운터를 만들어 버튼으로 올리고 내리며 목표값까지 표시하는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "curious"
+    ],
+    "pains": [
+      "counter"
+    ],
+    "outputs": [
+      "text"
+    ]
+  },
+  {
+    "id": "n-cu-name",
+    "em": "sparkles",
+    "name": "이름·아이디어 생성기",
+    "diff": 2,
+    "type": "이름이나 아이디어가 막힐 때가 많은 타입입니다.",
+    "feat": [
+      "키워드 입력",
+      "랜덤 조합",
+      "마음에 든 것 저장",
+      "복사"
+    ],
+    "prompt": "키워드를 넣으면 이름·아이디어 후보를 랜덤으로 조합해 보여주고 저장·복사하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "curious"
+    ],
+    "pains": [
+      "namegen"
+    ],
+    "outputs": [
+      "random",
+      "text"
+    ]
+  },
+  {
+    "id": "n-cu-mini",
+    "em": "flask",
+    "name": "사소한 계산기 모음",
+    "diff": 2,
+    "type": "매번 검색하던 작은 계산이 많은 타입입니다.",
+    "feat": [
+      "퍼센트·비율 계산",
+      "날짜 차이",
+      "단위 변환",
+      "결과 복사"
+    ],
+    "prompt": "퍼센트·비율, 날짜 차이, 간단한 단위 변환을 한 화면에서 처리하는 단일 HTML 만능 계산기 앱을 만들어줘. 결과 복사 포함.",
+    "jobs": [
+      "curious"
+    ],
+    "pains": [
+      "microtool"
+    ],
+    "outputs": [
+      "text"
+    ]
+  },
+  {
+    "id": "n-dv-snip",
+    "em": "archive-box",
+    "name": "코드 조각 서랍",
+    "diff": 2,
+    "type": "자주 쓰는 코드를 매번 검색하는 타입입니다.",
+    "feat": [
+      "언어별 태그",
+      "키워드 검색",
+      "복사 버튼",
+      "즐겨찾기"
+    ],
+    "prompt": "언어별 태그를 달아 코드 조각을 저장하고 키워드로 검색해 복사하는 단일 HTML 앱을 만들어줘. 즐겨찾기와 로컬 저장 포함.",
+    "jobs": [
+      "dev"
+    ],
+    "pains": [
+      "snippet",
+      "cheatsheet"
+    ],
+    "outputs": [
+      "card",
+      "text"
+    ]
+  },
+  {
+    "id": "n-dv-regex",
+    "em": "hash",
+    "name": "정규식 실험실",
+    "diff": 3,
+    "type": "정규식을 만들 때마다 헤매는 타입입니다.",
+    "feat": [
+      "패턴·테스트 입력",
+      "실시간 하이라이트",
+      "그룹 결과 표시",
+      "패턴 저장"
+    ],
+    "prompt": "정규식과 테스트 문자열을 입력하면 매칭 부분을 실시간 하이라이트하고 그룹 결과를 보여주는 단일 HTML 앱을 만들어줘. 자주 쓰는 패턴 저장 포함.",
+    "jobs": [
+      "dev"
+    ],
+    "pains": [
+      "regex"
+    ],
+    "outputs": [
+      "text"
+    ]
+  },
+  {
+    "id": "n-dv-dummy",
+    "em": "dice",
+    "name": "더미 데이터 공장",
+    "diff": 2,
+    "type": "테스트용 가짜 데이터 만들기가 귀찮은 타입입니다.",
+    "feat": [
+      "필드 구성",
+      "개수 지정",
+      "CSV·JSON 출력",
+      "복사"
+    ],
+    "prompt": "이름·이메일·전화·날짜 같은 더미 데이터를 원하는 개수만큼 생성해 CSV와 JSON으로 복사하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "dev"
+    ],
+    "pains": [
+      "dummy",
+      "jsonfmt"
+    ],
+    "outputs": [
+      "table",
+      "text"
+    ]
+  },
+  {
+    "id": "n-dv-json",
+    "em": "table",
+    "name": "JSON 정리대",
+    "diff": 3,
+    "type": "JSON을 보기 좋게 다루기 번거로운 타입입니다.",
+    "feat": [
+      "붙여넣기 포맷",
+      "키 정렬",
+      "두 JSON 비교",
+      "복사"
+    ],
+    "prompt": "JSON을 붙여넣으면 보기 좋게 포맷하고 키를 정렬하며 두 JSON의 차이를 비교해 보여주는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "dev"
+    ],
+    "pains": [
+      "jsonfmt",
+      "diffcheck"
+    ],
+    "outputs": [
+      "table",
+      "text"
+    ]
+  },
+  {
+    "id": "n-dv-conv",
+    "em": "swirl",
+    "name": "변환기 한 판",
+    "diff": 3,
+    "type": "인코딩·해시 변환을 매번 찾아 쓰는 타입입니다.",
+    "feat": [
+      "base64·URL 변환",
+      "타임스탬프 변환",
+      "간단 해시",
+      "양방향·복사"
+    ],
+    "prompt": "base64·URL 인코딩, 유닉스 타임스탬프, 간단 해시 변환을 한 화면에서 양방향으로 처리하는 단일 HTML 앱을 만들어줘. 복사 버튼 포함.",
+    "jobs": [
+      "dev"
+    ],
+    "pains": [
+      "encode"
+    ],
+    "outputs": [
+      "text"
+    ]
+  },
+  {
+    "id": "n-dv-commit",
+    "em": "message-square",
+    "name": "커밋 문구 도우미",
+    "diff": 1,
+    "type": "커밋·PR 문구를 매번 고민하는 타입입니다.",
+    "feat": [
+      "타입 선택",
+      "요약 입력",
+      "컨벤션 형식 생성",
+      "PR 설명 초안"
+    ],
+    "prompt": "변경 타입과 요약을 입력하면 컨벤셔널 커밋 메시지와 PR 설명 초안을 만들어주는 단일 HTML 앱을 만들어줘. 복사 버튼 포함.",
+    "jobs": [
+      "dev"
+    ],
+    "pains": [
+      "commitmsg"
+    ],
+    "outputs": [
+      "text",
+      "template"
+    ]
+  },
+  {
+    "id": "n-dv-status",
+    "em": "shield-alert",
+    "name": "상태코드 사전",
+    "diff": 1,
+    "type": "에러·상태코드 의미를 또 검색하는 타입입니다.",
+    "feat": [
+      "코드 검색",
+      "의미·원인 표시",
+      "대처 메모",
+      "즐겨찾기"
+    ],
+    "prompt": "HTTP 상태코드와 흔한 에러코드를 검색하면 의미와 흔한 원인·대처를 보여주는 단일 HTML 앱을 만들어줘. 즐겨찾기 저장 포함.",
+    "jobs": [
+      "dev"
+    ],
+    "pains": [
+      "statuscode"
+    ],
+    "outputs": [
+      "card"
+    ]
+  },
+  {
+    "id": "n-dv-cron",
+    "em": "calendar-days",
+    "name": "크론 시간표",
+    "diff": 3,
+    "type": "크론·스케줄을 머릿속으로 못 굴리는 타입입니다.",
+    "feat": [
+      "크론식 입력",
+      "사람말 설명",
+      "다음 실행 시각",
+      "프리셋"
+    ],
+    "prompt": "크론 표현식을 입력하면 사람이 읽을 수 있는 설명과 앞으로의 실행 시각 몇 개를 보여주는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "dev"
+    ],
+    "pains": [
+      "cronsched",
+      "regex"
+    ],
+    "outputs": [
+      "text",
+      "timeline"
+    ]
+  },
+  {
+    "id": "n-dv-diff",
+    "em": "ruler",
+    "name": "diff 비교판",
+    "diff": 2,
+    "type": "두 텍스트 차이를 눈으로 찾는 타입입니다.",
+    "feat": [
+      "좌우 붙여넣기",
+      "줄 단위 색칠",
+      "변경 요약",
+      "복사"
+    ],
+    "prompt": "두 텍스트를 좌우로 붙여넣으면 줄 단위로 추가·삭제·변경을 색으로 표시하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "dev"
+    ],
+    "pains": [
+      "diffcheck"
+    ],
+    "outputs": [
+      "text"
+    ]
+  },
+  {
+    "id": "n-dv-env",
+    "em": "sliders",
+    "name": "로컬 환경 체크리스트",
+    "diff": 1,
+    "type": "새 프로젝트 세팅을 매번 더듬는 타입입니다.",
+    "feat": [
+      "세팅 단계 체크",
+      "단계별 명령어 메모",
+      "복사",
+      "프로젝트별 저장"
+    ],
+    "prompt": "새 프로젝트 세팅 단계를 체크리스트로 만들고 각 단계의 명령어를 메모해 복사하는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "dev"
+    ],
+    "pains": [
+      "envsetup",
+      "cheatsheet"
+    ],
+    "outputs": [
+      "checklist"
+    ]
+  },
+  {
+    "id": "n-dv-board",
+    "em": "clipboard-list",
+    "name": "버그·할 일 보드",
+    "diff": 2,
+    "type": "버그·할 일이 여기저기 흩어진 타입입니다.",
+    "feat": [
+      "카드 작성",
+      "할 일/진행/완료",
+      "우선순위",
+      "로컬 저장"
+    ],
+    "prompt": "버그와 할 일을 카드로 적고 할 일·진행·완료 상태로 옮기는 칸반 보드 단일 HTML 앱을 만들어줘. 우선순위와 로컬 저장 포함.",
+    "jobs": [
+      "dev"
+    ],
+    "pains": [
+      "devboard"
+    ],
+    "outputs": [
+      "card",
+      "checklist"
+    ]
+  },
+  {
+    "id": "n-dv-resp",
+    "em": "database",
+    "name": "응답 미리보기",
+    "diff": 4,
+    "type": "API 응답을 매번 도구 옮겨가며 보는 타입입니다.",
+    "feat": [
+      "URL·헤더 입력",
+      "응답 펼쳐보기",
+      "즐겨찾기",
+      "JSON 정리"
+    ],
+    "prompt": "URL과 헤더를 입력하면 응답을 불러와 보기 좋게 펼쳐 보여주는 단일 HTML 앱을 만들어줘. 요청 즐겨찾기 저장 포함.",
+    "jobs": [
+      "dev"
+    ],
+    "pains": [
+      "apitest",
+      "jsonfmt"
+    ],
+    "outputs": [
+      "table",
+      "text"
+    ]
+  },
+  {
+    "id": "n-vd-thumb",
+    "em": "image",
+    "name": "썸네일 카피 뽑기",
+    "diff": 2,
+    "type": "썸네일 문구를 매번 새로 짜는 타입입니다.",
+    "feat": [
+      "주제·톤 입력",
+      "문구 후보 생성",
+      "글자 수 표시",
+      "저장·복사"
+    ],
+    "prompt": "주제와 톤을 입력하면 썸네일용 짧은 문구 후보를 여러 개 만들어 글자 수와 함께 보여주는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "video"
+    ],
+    "pains": [
+      "thumb",
+      "vtitle"
+    ],
+    "outputs": [
+      "text",
+      "random"
+    ]
+  },
+  {
+    "id": "n-vd-script",
+    "em": "file-text",
+    "name": "대본 골격 짜기",
+    "diff": 3,
+    "type": "빈 대본 앞에서 막히는 타입입니다.",
+    "feat": [
+      "구성 틀(도입/전개/마무리)",
+      "후킹 메모",
+      "컷 메모",
+      "마크다운 복사"
+    ],
+    "prompt": "도입·전개·마무리 틀에 후킹과 컷 메모를 채워 영상 대본 골격을 만드는 단일 HTML 앱을 만들어줘. 마크다운 복사 포함.",
+    "jobs": [
+      "video"
+    ],
+    "pains": [
+      "script2",
+      "hook"
+    ],
+    "outputs": [
+      "template",
+      "text"
+    ]
+  },
+  {
+    "id": "n-vd-hook",
+    "em": "flame",
+    "name": "후킹 멘트 룰렛",
+    "diff": 2,
+    "type": "초반 멘트가 안 떠오르는 타입입니다.",
+    "feat": [
+      "주제 입력",
+      "멘트 패턴 조합",
+      "랜덤 뽑기",
+      "저장"
+    ],
+    "prompt": "주제를 넣으면 초반 후킹 멘트를 여러 패턴으로 조합해 랜덤으로 보여주는 단일 HTML 앱을 만들어줘. 마음에 든 멘트 저장 포함.",
+    "jobs": [
+      "video"
+    ],
+    "pains": [
+      "hook",
+      "videa"
+    ],
+    "outputs": [
+      "random",
+      "text"
+    ]
+  },
+  {
+    "id": "n-vd-chap",
+    "em": "calendar-days",
+    "name": "챕터·타임스탬프 메이커",
+    "diff": 2,
+    "type": "타임스탬프 정리에 손이 많이 가는 타입입니다.",
+    "feat": [
+      "시간·제목 입력",
+      "목록 자동 정렬",
+      "설명란 형식 복사",
+      "저장"
+    ],
+    "prompt": "시간과 제목을 입력하면 챕터 타임스탬프 목록을 정렬해 설명란에 붙일 형식으로 복사하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "video"
+    ],
+    "pains": [
+      "timestamp"
+    ],
+    "outputs": [
+      "text",
+      "timeline"
+    ]
+  },
+  {
+    "id": "n-vd-shot",
+    "em": "clipboard-list",
+    "name": "촬영 컷 리스트",
+    "diff": 1,
+    "type": "촬영 컷을 정리 안 하고 찍는 타입입니다.",
+    "feat": [
+      "컷·구도 메모",
+      "촬영 완료 체크",
+      "장소·일정",
+      "복사"
+    ],
+    "prompt": "촬영할 컷과 구도를 적고 완료를 체크하며 장소·일정을 메모하는 단일 HTML 촬영 리스트 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "video"
+    ],
+    "pains": [
+      "shotlist",
+      "shootcal"
+    ],
+    "outputs": [
+      "checklist"
+    ]
+  },
+  {
+    "id": "n-vd-up",
+    "em": "check-square",
+    "name": "업로드 전 점검표",
+    "diff": 1,
+    "type": "업로드 전 설정을 자꾸 빼먹는 타입입니다.",
+    "feat": [
+      "제목·설명·태그 체크",
+      "썸네일·공개범위",
+      "고정 댓글",
+      "완료율"
+    ],
+    "prompt": "영상 업로드 전 제목·설명·태그·썸네일·공개범위 같은 항목을 점검하는 단일 HTML 체크리스트 앱을 만들어줘. 완료율 표시와 로컬 저장 포함.",
+    "jobs": [
+      "video"
+    ],
+    "pains": [
+      "uploadck"
+    ],
+    "outputs": [
+      "checklist"
+    ]
+  },
+  {
+    "id": "n-vd-title",
+    "em": "hash",
+    "name": "제목·해시태그 실험",
+    "diff": 2,
+    "type": "제목과 태그를 감으로만 정하는 타입입니다.",
+    "feat": [
+      "제목안 비교",
+      "해시태그 세트",
+      "글자 수 표시",
+      "공유링크"
+    ],
+    "prompt": "여러 제목안을 비교하고 해시태그 세트를 관리하며 글자 수를 표시하는 단일 HTML 앱을 만들어줘. 공유용 링크 생성 포함.",
+    "jobs": [
+      "video"
+    ],
+    "pains": [
+      "vtitle",
+      "vcta"
+    ],
+    "outputs": [
+      "text",
+      "link"
+    ]
+  },
+  {
+    "id": "n-vd-mood",
+    "em": "swirl",
+    "name": "장면 분위기 보드",
+    "diff": 2,
+    "type": "장면별 분위기·BGM 메모가 흩어진 타입입니다.",
+    "feat": [
+      "장면별 분위기 메모",
+      "참고 링크",
+      "태그",
+      "갤러리"
+    ],
+    "prompt": "장면별로 분위기와 BGM 아이디어를 메모하고 참고 링크를 모아 갤러리로 보는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "video"
+    ],
+    "pains": [
+      "bgmnote"
+    ],
+    "outputs": [
+      "card",
+      "gallery"
+    ]
+  },
+  {
+    "id": "n-vd-ratio",
+    "em": "ruler",
+    "name": "플랫폼 비율 가이드",
+    "diff": 1,
+    "type": "플랫폼마다 비율·길이가 헷갈리는 타입입니다.",
+    "feat": [
+      "플랫폼별 비율",
+      "권장 길이",
+      "안전영역 메모",
+      "즐겨찾기"
+    ],
+    "prompt": "플랫폼별 권장 비율·길이·안전영역을 정리해 보여주는 단일 HTML 가이드 앱을 만들어줘. 즐겨찾기 저장 포함.",
+    "jobs": [
+      "video"
+    ],
+    "pains": [
+      "ratio"
+    ],
+    "outputs": [
+      "card"
+    ]
+  },
+  {
+    "id": "n-vd-idea",
+    "em": "cloud-thought",
+    "name": "콘텐츠 소재 창고",
+    "diff": 2,
+    "type": "다음에 뭘 찍을지 소재가 마르는 타입입니다.",
+    "feat": [
+      "소재 카드",
+      "상태(아이디어/촬영예정/완료)",
+      "태그",
+      "랜덤 추천"
+    ],
+    "prompt": "영상 소재를 카드로 모아 아이디어·촬영예정·완료 상태로 관리하고 랜덤으로 하나 추천하는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "video"
+    ],
+    "pains": [
+      "videa",
+      "vseries"
+    ],
+    "outputs": [
+      "gallery",
+      "card"
+    ]
+  },
+  {
+    "id": "n-vd-series",
+    "em": "archive-box",
+    "name": "시리즈 진행판",
+    "diff": 2,
+    "type": "시리즈 회차 진행을 못 따라가는 타입입니다.",
+    "feat": [
+      "회차 목록",
+      "상태 표시",
+      "피드백 메모",
+      "진행률"
+    ],
+    "prompt": "시리즈 회차를 목록으로 만들어 상태와 진행률을 표시하고 회차별 피드백을 메모하는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "video"
+    ],
+    "pains": [
+      "vseries",
+      "vreview"
+    ],
+    "outputs": [
+      "checklist",
+      "card"
+    ]
+  },
+  {
+    "id": "n-vd-cap",
+    "em": "message-square",
+    "name": "자막 다듬기 보드",
+    "diff": 2,
+    "type": "자막 문구를 다듬느라 시간 쓰는 타입입니다.",
+    "feat": [
+      "줄별 자막 입력",
+      "길이 경고",
+      "말투 메모",
+      "텍스트 복사"
+    ],
+    "prompt": "줄별로 자막을 입력하면 한 줄 길이가 길 때 경고하고 말투 메모와 함께 정리해 복사하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "video"
+    ],
+    "pains": [
+      "caption"
+    ],
+    "outputs": [
+      "text"
+    ]
+  },
+  {
+    "id": "n-hl-work",
+    "em": "chart-line",
+    "name": "운동 기록장",
+    "diff": 2,
+    "type": "오늘 한 운동을 기록 안 하는 타입입니다.",
+    "feat": [
+      "운동·세트·횟수 기록",
+      "날짜별 보기",
+      "간단 그래프",
+      "메모"
+    ],
+    "prompt": "운동 종류와 세트·횟수를 날짜별로 기록하고 간단한 그래프로 변화를 보여주는 단일 HTML 운동 기록 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "health"
+    ],
+    "pains": [
+      "logworkout",
+      "metric"
+    ],
+    "outputs": [
+      "table",
+      "timeline"
+    ]
+  },
+  {
+    "id": "n-hl-habit",
+    "em": "flame",
+    "name": "오늘의 습관 도장",
+    "diff": 1,
+    "type": "습관이 며칠째인지 안 보이는 타입입니다.",
+    "feat": [
+      "습관 목록",
+      "오늘 도장",
+      "연속 일수",
+      "주간 보기"
+    ],
+    "prompt": "여러 습관을 만들어 오늘 했으면 도장을 찍고 연속 일수를 보여주는 단일 HTML 습관 트래커 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "health"
+    ],
+    "pains": [
+      "habit",
+      "water"
+    ],
+    "outputs": [
+      "checklist"
+    ]
+  },
+  {
+    "id": "n-hl-rout",
+    "em": "repeat",
+    "name": "루틴 메이커",
+    "diff": 2,
+    "type": "운동 루틴 짜기가 막막한 타입입니다.",
+    "feat": [
+      "요일별 운동 배치",
+      "세트·시간 메모",
+      "주간 표",
+      "복사"
+    ],
+    "prompt": "요일별로 운동을 배치하고 세트·시간을 메모해 주간 루틴 표를 만드는 단일 HTML 앱을 만들어줘. 표 복사와 로컬 저장 포함.",
+    "jobs": [
+      "health"
+    ],
+    "pains": [
+      "routine2",
+      "weekplan"
+    ],
+    "outputs": [
+      "template",
+      "checklist"
+    ]
+  },
+  {
+    "id": "n-hl-metric",
+    "em": "chart-line",
+    "name": "수치 변화 그래프",
+    "diff": 3,
+    "type": "체중·수치 변화를 추적 안 하는 타입입니다.",
+    "feat": [
+      "수치 입력",
+      "추세 그래프",
+      "기간 비교",
+      "메모"
+    ],
+    "prompt": "직접 입력한 수치를 날짜별 그래프로 그려 추세를 보여주는 단일 HTML 기록 앱을 만들어줘. 기간 비교와 로컬 저장 포함.",
+    "jobs": [
+      "health"
+    ],
+    "pains": [
+      "metric",
+      "goaltrack"
+    ],
+    "outputs": [
+      "table",
+      "report"
+    ]
+  },
+  {
+    "id": "n-hl-timer",
+    "em": "bell",
+    "name": "인터벌 타이머",
+    "diff": 3,
+    "type": "운동 타이머를 매번 새로 맞추는 타입입니다.",
+    "feat": [
+      "운동·휴식 시간 설정",
+      "라운드 반복",
+      "소리 알림",
+      "프리셋 저장"
+    ],
+    "prompt": "운동과 휴식 시간을 설정해 라운드 수만큼 반복하는 인터벌 타이머 단일 HTML 앱을 만들어줘. 소리 알림과 프리셋 저장 포함.",
+    "jobs": [
+      "health"
+    ],
+    "pains": [
+      "timerset",
+      "stretch"
+    ],
+    "outputs": [
+      "timeline",
+      "audio"
+    ]
+  },
+  {
+    "id": "n-hl-water",
+    "em": "thermometer",
+    "name": "물·영양제 체크",
+    "diff": 1,
+    "type": "물·영양제를 챙겼는지 까먹는 타입입니다.",
+    "feat": [
+      "오늘 목표 횟수",
+      "원터치 기록",
+      "복용 시간표",
+      "주간 달성"
+    ],
+    "prompt": "물과 영양제 챙김을 원터치로 기록하고 복용 시간표와 주간 달성을 보여주는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "health"
+    ],
+    "pains": [
+      "water",
+      "supplement"
+    ],
+    "outputs": [
+      "checklist"
+    ]
+  },
+  {
+    "id": "n-hl-str",
+    "em": "dna",
+    "name": "스트레칭 카드덱",
+    "diff": 2,
+    "type": "스트레칭 루틴을 까먹는 타입입니다.",
+    "feat": [
+      "동작 카드",
+      "부위 태그",
+      "순서 재생",
+      "즐겨찾기"
+    ],
+    "prompt": "스트레칭 동작을 카드로 만들어 부위별로 분류하고 순서대로 넘겨 보는 단일 HTML 앱을 만들어줘. 즐겨찾기와 로컬 저장 포함.",
+    "jobs": [
+      "health"
+    ],
+    "pains": [
+      "stretch"
+    ],
+    "outputs": [
+      "card",
+      "gallery"
+    ]
+  },
+  {
+    "id": "n-hl-sleep",
+    "em": "hourglass",
+    "name": "수면·컨디션 일지",
+    "diff": 2,
+    "type": "수면·컨디션 메모가 안 남는 타입입니다.",
+    "feat": [
+      "취침·기상 기록",
+      "컨디션 점수",
+      "기분 메모",
+      "주간 보기"
+    ],
+    "prompt": "취침·기상 시각과 컨디션 점수, 기분 메모를 날짜별로 기록하고 주간으로 모아 보는 단일 HTML 일지 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "health"
+    ],
+    "pains": [
+      "sleep",
+      "mood2"
+    ],
+    "outputs": [
+      "table",
+      "timeline"
+    ]
+  },
+  {
+    "id": "n-hl-goal",
+    "em": "badge-check",
+    "name": "목표 카운트다운",
+    "diff": 2,
+    "type": "목표까지 얼마 남았는지 모르는 타입입니다.",
+    "feat": [
+      "목표·기한 설정",
+      "진행률 게이지",
+      "마일스톤",
+      "D-표시"
+    ],
+    "prompt": "목표와 기한을 정하면 진행률 게이지와 남은 기간(D-)을 보여주는 단일 HTML 앱을 만들어줘. 마일스톤 메모와 로컬 저장 포함.",
+    "jobs": [
+      "health"
+    ],
+    "pains": [
+      "goaltrack"
+    ],
+    "outputs": [
+      "report",
+      "timeline"
+    ]
+  },
+  {
+    "id": "n-hl-inj",
+    "em": "shield-alert",
+    "name": "컨디션·통증 메모",
+    "diff": 2,
+    "type": "통증·컨디션 패턴 기록이 안 되는 타입입니다.",
+    "feat": [
+      "부위·정도 기록",
+      "발생 상황 메모",
+      "날짜별 패턴",
+      "요약"
+    ],
+    "prompt": "통증 부위와 정도, 상황을 날짜별로 기록해 패턴을 모아 보는 단일 HTML 메모 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "health"
+    ],
+    "pains": [
+      "injury"
+    ],
+    "outputs": [
+      "table",
+      "card"
+    ]
+  },
+  {
+    "id": "n-hl-meal",
+    "em": "basket",
+    "name": "식사 한 줄 기록",
+    "diff": 2,
+    "type": "식사 기록이 귀찮아 안 남기는 타입입니다.",
+    "feat": [
+      "끼니별 메모",
+      "사진 링크",
+      "한 줄 코멘트",
+      "날짜별 보기"
+    ],
+    "prompt": "끼니별로 무엇을 먹었는지 한 줄 메모와 사진 링크로 가볍게 기록하고 날짜별로 모아 보는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "health"
+    ],
+    "pains": [
+      "meallog"
+    ],
+    "outputs": [
+      "table",
+      "card"
+    ]
+  },
+  {
+    "id": "n-hl-walk",
+    "em": "chart-line",
+    "name": "활동량 기록 그래프",
+    "diff": 2,
+    "type": "걸음·활동량 정리가 안 되는 타입입니다.",
+    "feat": [
+      "일일 수치 입력",
+      "주·월 그래프",
+      "목표선",
+      "메모"
+    ],
+    "prompt": "직접 입력한 걸음·활동 수치를 주·월 단위 그래프로 보여주고 목표선을 표시하는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "health"
+    ],
+    "pains": [
+      "walk",
+      "weekplan"
+    ],
+    "outputs": [
+      "table",
+      "timeline"
+    ]
+  },
+  {
+    "id": "n-mn-spend",
+    "em": "wallet",
+    "name": "간편 가계부",
+    "diff": 2,
+    "type": "쓴 돈 기록을 자꾸 빼먹는 타입입니다.",
+    "feat": [
+      "수입·지출 입력",
+      "카테고리 분류",
+      "월별 합계",
+      "리포트"
+    ],
+    "prompt": "수입과 지출을 카테고리별로 입력해 월별 합계와 간단한 리포트를 보여주는 단일 HTML 가계부 앱을 만들어줘. 로컬 저장과 CSV 내보내기 포함.",
+    "jobs": [
+      "money"
+    ],
+    "pains": [
+      "spend",
+      "category"
+    ],
+    "outputs": [
+      "table",
+      "report"
+    ]
+  },
+  {
+    "id": "n-mn-sub",
+    "em": "repeat",
+    "name": "구독료 점검판",
+    "diff": 2,
+    "type": "구독료가 뭐뭐 나가는지 모르는 타입입니다.",
+    "feat": [
+      "구독 목록",
+      "결제일·금액",
+      "월 합계",
+      "갱신 임박 표시"
+    ],
+    "prompt": "구독 서비스의 결제일과 금액을 등록해 월 합계를 내고 갱신 임박을 표시하는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "money"
+    ],
+    "pains": [
+      "subscription",
+      "fixedcost"
+    ],
+    "outputs": [
+      "table",
+      "card"
+    ]
+  },
+  {
+    "id": "n-mn-split",
+    "em": "receipt-text",
+    "name": "더치페이 계산기",
+    "diff": 2,
+    "type": "정산 계산이 매번 귀찮은 타입입니다.",
+    "feat": [
+      "인원·금액 입력",
+      "항목별 분배",
+      "1인당 금액",
+      "정산 문구 복사"
+    ],
+    "prompt": "인원과 금액을 입력하면 항목별로 나눠 1인당 낼 돈을 계산하고 정산 문구를 복사하는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "money"
+    ],
+    "pains": [
+      "split",
+      "tipcalc"
+    ],
+    "outputs": [
+      "text",
+      "card"
+    ]
+  },
+  {
+    "id": "n-mn-budget",
+    "em": "calculator",
+    "name": "예산 게이지",
+    "diff": 2,
+    "type": "이번 달 예산 감이 안 오는 타입입니다.",
+    "feat": [
+      "월 예산 설정",
+      "사용액 입력",
+      "남은 예산 게이지",
+      "카테고리별"
+    ],
+    "prompt": "월 예산을 정하고 지출을 입력하면 남은 예산을 게이지로 보여주는 단일 HTML 앱을 만들어줘. 카테고리별 표시와 로컬 저장 포함.",
+    "jobs": [
+      "money"
+    ],
+    "pains": [
+      "budget",
+      "cashflow"
+    ],
+    "outputs": [
+      "report",
+      "timeline"
+    ]
+  },
+  {
+    "id": "n-mn-save",
+    "em": "badge-check",
+    "name": "저축 목표 트래커",
+    "diff": 2,
+    "type": "저축 목표까지 얼마 남았나 모르는 타입입니다.",
+    "feat": [
+      "목표 금액·기한",
+      "적립 기록",
+      "진행률",
+      "우선순위"
+    ],
+    "prompt": "저축 목표 금액과 기한을 정하고 적립을 기록해 진행률을 보여주는 단일 HTML 앱을 만들어줘. 여러 목표 우선순위와 로컬 저장 포함.",
+    "jobs": [
+      "money"
+    ],
+    "pains": [
+      "saving",
+      "wishlist"
+    ],
+    "outputs": [
+      "report",
+      "timeline"
+    ]
+  },
+  {
+    "id": "n-mn-fixed",
+    "em": "calendar-days",
+    "name": "고정지출 캘린더",
+    "diff": 2,
+    "type": "고정지출 빠지는 날을 까먹는 타입입니다.",
+    "feat": [
+      "고정지출 등록",
+      "결제일 캘린더",
+      "이번 달 합계",
+      "알림 메모"
+    ],
+    "prompt": "고정지출을 등록해 결제일을 캘린더로 보여주고 이번 달 합계를 내는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "money"
+    ],
+    "pains": [
+      "fixedcost"
+    ],
+    "outputs": [
+      "timeline",
+      "checklist"
+    ]
+  },
+  {
+    "id": "n-mn-fx",
+    "em": "swirl",
+    "name": "환율·단위 변환기",
+    "diff": 2,
+    "type": "환율·단위 계산을 매번 검색하는 타입입니다.",
+    "feat": [
+      "통화·단위 변환",
+      "즐겨찾는 쌍",
+      "최근 입력",
+      "복사"
+    ],
+    "prompt": "통화와 단위를 변환하고 자주 쓰는 환산 쌍을 즐겨찾기로 저장하는 단일 HTML 변환기 앱을 만들어줘. 결과 복사 포함.",
+    "jobs": [
+      "money"
+    ],
+    "pains": [
+      "exchange"
+    ],
+    "outputs": [
+      "text"
+    ]
+  },
+  {
+    "id": "n-mn-int",
+    "em": "calculator",
+    "name": "할부·이자 계산기",
+    "diff": 3,
+    "type": "할부·이자 계산이 헷갈리는 타입입니다.",
+    "feat": [
+      "원금·이율·기간 입력",
+      "월 납입액",
+      "총 이자",
+      "표로 보기"
+    ],
+    "prompt": "원금·이율·기간을 입력하면 월 납입액과 총 이자를 계산해 표로 보여주는 단일 HTML 앱을 만들어줘. 결과 복사 포함.",
+    "jobs": [
+      "money"
+    ],
+    "pains": [
+      "interest"
+    ],
+    "outputs": [
+      "table",
+      "text"
+    ]
+  },
+  {
+    "id": "n-mn-cmp",
+    "em": "chart-line",
+    "name": "지난달 비교 차트",
+    "diff": 3,
+    "type": "지난달과 비교가 안 되는 타입입니다.",
+    "feat": [
+      "월별 입력",
+      "비교 차트",
+      "증감 표시",
+      "요약 리포트"
+    ],
+    "prompt": "월별 지출을 입력하면 지난달과 비교 차트로 증감을 보여주고 요약 리포트를 만드는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "money"
+    ],
+    "pains": [
+      "compare2",
+      "msummary"
+    ],
+    "outputs": [
+      "report",
+      "table"
+    ]
+  },
+  {
+    "id": "n-mn-wish",
+    "em": "gift",
+    "name": "위시리스트 우선순위",
+    "diff": 1,
+    "type": "사고 싶은 게 정리 안 되는 타입입니다.",
+    "feat": [
+      "품목·가격·우선순위",
+      "담기/완료",
+      "총액 표시",
+      "메모"
+    ],
+    "prompt": "사고 싶은 품목을 가격·우선순위와 함께 적고 총액을 보여주는 단일 HTML 위시리스트 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "money"
+    ],
+    "pains": [
+      "wishlist"
+    ],
+    "outputs": [
+      "card",
+      "checklist"
+    ]
+  },
+  {
+    "id": "n-mn-rcpt",
+    "em": "receipt-text",
+    "name": "영수증 메모함",
+    "diff": 2,
+    "type": "영수증·메모 정리가 안 되는 타입입니다.",
+    "feat": [
+      "영수증 사진 링크",
+      "금액·날짜·메모",
+      "태그 분류",
+      "월별 보기"
+    ],
+    "prompt": "영수증 사진 링크와 금액·날짜·메모를 태그로 분류해 월별로 모아 보는 단일 HTML 앱을 만들어줘. 로컬 저장 포함.",
+    "jobs": [
+      "money"
+    ],
+    "pains": [
+      "receipt",
+      "category"
+    ],
+    "outputs": [
+      "gallery",
+      "table"
+    ]
+  },
+  {
+    "id": "n-mn-sum",
+    "em": "file-text",
+    "name": "이번 달 가계 요약",
+    "diff": 2,
+    "type": "한 달 가계 요약이 없는 타입입니다.",
+    "feat": [
+      "수입·지출 집계",
+      "카테고리 비중",
+      "한 줄 코멘트",
+      "리포트 내보내기"
+    ],
+    "prompt": "한 달 수입·지출을 집계해 카테고리 비중과 한 줄 코멘트를 담은 가계 요약 리포트를 만드는 단일 HTML 앱을 만들어줘.",
+    "jobs": [
+      "money"
+    ],
+    "pains": [
+      "msummary",
+      "compare2"
+    ],
+    "outputs": [
+      "report",
+      "table"
+    ]
+  }
+];
+
+const DIFF_LABEL = {1:"아주 쉬움",2:"쉬움",3:"보통",4:"조금 도전",5:"도전"};
+
+
+/* ───────── local inline SVG icons ─────────
+   이모지 대신 배포 안정적인 inline SVG를 사용합니다.
+   외부 CDN/웹폰트/아이콘 폰트 파일 없음. */
+const ICONS = {
+  "code":'<path d="M9 8l-4 4 4 4"/><path d="M15 8l4 4-4 4"/><path d="M13 5l-2 14"/>',
+  "heart-pulse":'<path d="M12 20S4 15 4 9.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 8 3.5"/><path d="M14 13h3l1.5-3 2 6 1.5-3"/>',
+  "bell":'<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  "map-pin":'<path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>',
+
+  folder:'<path d="M3 6.5h6l2 2h10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 8.5h18"/>',
+  'message-circle':'<path d="M21 11.5a8.5 8.5 0 0 1-12.8 7.3L3 20l1.4-4.4A8.5 8.5 0 1 1 21 11.5z"/><path d="M8 11h8M8 14h5"/>',
+  'message-square':'<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h6"/>',
+  megaphone:'<path d="M4 13h3l9 4V7l-9 4H4z"/><path d="M7 13l2 6h3"/><path d="M18 9.5a4 4 0 0 1 0 5"/>',
+  palette:'<path d="M12 3a9 9 0 0 0 0 18h1.8a2 2 0 0 0 1.5-3.3 1.4 1.4 0 0 1 1.1-2.3H18a3 3 0 0 0 3-3C21 7.2 17 3 12 3z"/><circle cx="8" cy="10" r="1"/><circle cx="11" cy="7" r="1"/><circle cx="15" cy="8" r="1"/><circle cx="7.5" cy="14" r="1"/>',
+  'book-open':'<path d="M4 5.5A3 3 0 0 1 7 4h5v16H7a3 3 0 0 0-3 1z"/><path d="M20 5.5A3 3 0 0 0 17 4h-5v16h5a3 3 0 0 1 3 1z"/>',
+  store:'<path d="M4 10h16l-1-5H5z"/><path d="M5 10v10h14V10"/><path d="M8 20v-5h4v5M16 20v-5h-2"/>',
+  paperclip:'<path d="M21 12.5 12 21a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-8.8 8.8a2 2 0 0 1-2.8-2.8L15 6.8"/>',
+  flask:'<path d="M9 3h6"/><path d="M10 3v5l-5.3 9.2A2.5 2.5 0 0 0 6.9 21h10.2a2.5 2.5 0 0 0 2.2-3.8L14 8V3"/><path d="M7 16h10"/>',
+  repeat:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+  table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/>',
+  swirl:'<path d="M4 12a8 8 0 1 1 8 8"/><path d="M12 20a5 5 0 1 0-5-5"/><path d="M7 15a3 3 0 1 1 3 3"/>',
+  'search-check':'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/><path d="m8.5 11 1.8 1.8 3.4-3.6"/>',
+  'clipboard-list':'<path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 4a3 3 0 0 1 6 0"/><path d="M9 11h6M9 15h6M7 11h.01M7 15h.01"/>',
+  'archive-box':'<path d="M4 7h16v13H4z"/><path d="M3 4h18v3H3z"/><path d="M10 11h4"/>',
+  'receipt-text':'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  'send-mail':'<path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/><path d="M14 13l5 4M10 13l-5 4"/>',
+  'calendar-days':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
+  puzzle:'<path d="M9 3h6v4a2 2 0 1 0 0 4v4h-4a2 2 0 1 1-4 0H3V9h4a2 2 0 1 0 2-2z"/><path d="M15 11h6v10H11v-4"/>',
+  'id-card':'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2"/><path d="M14 10h4M14 14h4M7 16c1.2-1 2.8-1 4 0"/>',
+  'shield-alert':'<path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="M12 8v5M12 16h.01"/>',
+  thermometer:'<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 7v8"/>',
+  'cloud-thought':'<path d="M7 17h9a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.8 1A3.5 3.5 0 0 0 7 17z"/><circle cx="6" cy="20" r="1"/><circle cx="3.5" cy="21.5" r=".7"/>',
+  hash:'<path d="M9 3 7 21M17 3l-2 18M4 8h17M3 16h17"/>',
+  sparkles:'<path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5z"/><path d="M19 14l.8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8z"/><path d="M5 4l.7 1.8L7.5 6.5 5.7 7.2 5 9l-.7-1.8-1.8-.7 1.8-.7z"/>',
+  'chart-line':'<path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 15l4-4 3 3 5-7"/>',
+  sliders:'<path d="M4 6h8M16 6h4M4 12h4M12 12h8M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',
+  camera:'<path d="M4 7h4l1.5-2h5L16 7h4v12H4z"/><circle cx="12" cy="13" r="4"/>',
+  image:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="10" r="1.5"/><path d="M21 16l-5-5L5 19"/>',
+  dna:'<path d="M7 3c6 4 10 7 10 18"/><path d="M17 3C11 7 7 10 7 21"/><path d="M8.5 7h7M8.5 12h7M8.5 17h7"/>',
+  broom:'<path d="M14 4l6 6"/><path d="M5 19l9-9 3 3-9 9z"/><path d="M4 20l4-1M6 22l3-3"/>',
+  ruler:'<path d="M4 17 17 4l3 3L7 20z"/><path d="M7 16l1 1M10 13l1 1M13 10l1 1M16 7l1 1"/>',
+  dice:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8" cy="8" r=".8"/><circle cx="16" cy="8" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="8" cy="16" r=".8"/><circle cx="16" cy="16" r=".8"/>',
+  wallet:'<path d="M4 7h15a2 2 0 0 1 2 2v9H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h13"/><path d="M16 12h5v4h-5z"/>',
+  gift:'<path d="M4 9h16v12H4z"/><path d="M4 13h16M12 9v12M12 9c-3 0-5-1-5-3a2 2 0 0 1 4 0c0 2 1 3 1 3zM12 9c3 0 5-1 5-3a2 2 0 0 0-4 0c0 2-1 3-1 3z"/>',
+  cards:'<rect x="7" y="5" width="12" height="14" rx="2"/><path d="M5 8v11a2 2 0 0 0 2 2h9"/><path d="M10 9h6M10 13h6"/>',
+  calculator:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
+  'check-square':'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="m8 12 3 3 5-6"/>',
+  'file-text':'<path d="M6 3h9l3 3v15H6z"/><path d="M14 3v4h4M9 12h6M9 16h6M9 8h2"/>',
+  mailbox:'<path d="M4 11a8 8 0 0 1 16 0v7H4z"/><path d="M12 18V8M12 8h6M6 18v3"/>',
+  'badge-check':'<path d="M12 3l2.4 2 3.1-.2.8 3 2.4 2-1.2 2.8 1.2 2.8-2.4 2-.8 3-3.1-.2-2.4 2-2.4-2-3.1.2-.8-3-2.4-2 1.2-2.8-1.2-2.8 2.4-2 .8-3 3.1.2z"/><path d="m8.5 12 2.3 2.3 4.7-5"/>',
+  tag:'<path d="M20 13 12 21 3 12V4h8z"/><circle cx="8" cy="8" r="1"/>',
+  database:'<ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v6c0 1.7 3.1 3 7 3s7-1.3 7-3V5"/><path d="M5 11v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  hourglass:'<path d="M6 3h12M6 21h12M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>',
+  mirror:'<ellipse cx="12" cy="10" rx="6" ry="7"/><path d="M12 17v4M9 21h6"/>',
+  basket:'<path d="M5 10h14l-2 10H7z"/><path d="M8 10l4-6 4 6M9 14v3M12 14v3M15 14v3"/>',
+  'slot-machine':'<rect x="4" y="3" width="14" height="18" rx="2"/><path d="M18 7h2v7h-2M7 9h2M11 9h2M15 9h.01M7 14h8"/>',
+  flame:'<path d="M12 22c4 0 7-2.8 7-6.5 0-2.8-1.5-4.8-4.5-7.5.2 2-1 3.3-2.5 4-1-3-3-5-3-9-2.5 2.5-4 5-4 8.5C5 18.2 8 22 12 22z"/>',
+  'pencil-line':'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+  default:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>'
+};
+function icon(name, cls=''){
+  const body = ICONS[name] || ICONS.default;
+  return `<svg class="svg-icon ${cls}" aria-hidden="true" viewBox="0 0 24 24" focusable="false">${body}</svg>`;
+}
+
+/* ───────── state + flow ───────── */
+const STEPS = [
+  {key:"job",    q:()=>"당신은 어디에 가까운가요?", opts:()=>JOBS},
+  {key:"pain",   q:()=>PAIN_QUESTIONS_BY_JOB[state.job] || PAIN_QUESTIONS_BY_JOB._default, opts:()=>painOptions()},
+  {key:"output", q:()=>"결과물은 뭐였으면 좋겠나요?", opts:()=>OUTPUTS},
+];
+const MODE_META = {
+  loose:{label:"느슨한 매칭", clinic:"느슨한 매칭 모드", share:"· 느슨한 매칭", note:"사무·CS·매장처럼 겹치는 불편까지 넓게 잡아 추천합니다."},
+  dedicated:{label:"직군 전용", clinic:"직군 전용 모드", share:"· 직군 전용", note:"선택한 직군 안에 있는 전용 처방 데이터만 골라 추천합니다."}
+};
+let state = {mode:"loose", step:0, job:null, pain:null, output:null, sorted:[], mainId:null};
+
+const $ = s => document.querySelector(s);
+const screens = {intro:$("#intro"), quiz:$("#quiz"), result:$("#result")};
+const MAX_PAIN_COUNT = Math.max(...Object.values(PAINS_BY_JOB).map(arr=>arr.length));
+
+function show(name){ for(const k in screens) screens[k].classList.toggle("is-active", k===name); window.scrollTo(0,0); }
+function painOptions(job=state.job){ return PAINS_BY_JOB[job] || []; }
+function getPain(){
+  return Object.values(PAINS_BY_JOB).flat().find(x=>x.id===state.pain) || null;
+}
+function selectedPainCat(){
+  const p = getPain();
+  return p ? p.cat : null;
+}
+function currentApps(){
+  return state.mode === "dedicated" ? APPS_DEDICATED : APPS_LOOSE;
+}
+function modeMeta(){
+  return MODE_META[state.mode] || MODE_META.loose;
+}
+function updateModeUI(){
+  document.querySelectorAll(".mode-option").forEach(btn=>btn.classList.toggle("is-sel", btn.dataset.mode===state.mode));
+  const note = $("#modeNote");
+  if(note) note.textContent = modeMeta().note;
+}
+
+function rxNumber(){
+  const j=Math.max(0,JOBS.findIndex(x=>x.id===state.job));
+  const pList=painOptions(state.job);
+  const p=Math.max(0,pList.findIndex(x=>x.id===state.pain));
+  const o=Math.max(0,OUTPUTS.findIndex(x=>x.id===state.output));
+  return String(j*MAX_PAIN_COUNT*OUTPUTS.length + p*OUTPUTS.length + o + 1).padStart(4,"0");
+}
+
+/* render one quiz step */
+function renderStep(){
+  const step = STEPS[state.step];
+  const chosen = state[step.key];
+  const optsData = step.opts();
+  $("#rxno").textContent = "처방 No." + (state.step===0 ? "----" : rxNumber());
+  document.querySelectorAll(".dots i").forEach((d,i)=>d.classList.toggle("on", i<=state.step));
+
+  const opts = optsData.map(o =>
+    `<button class="opt${chosen===o.id?" is-sel":""}" data-id="${o.id}">
+       <span class="ic">${icon(o.ic)}</span><span>${o.label}</span>
+     </button>`).join("");
+
+  $("#qbody").innerHTML =
+    `<div class="qhead"><div class="qstep mono">Q${state.step+1} / 3</div><h2>${step.q()}</h2></div>
+     <div class="opts">${opts}</div>`;
+
+  $("#qbody").querySelectorAll(".opt").forEach(b=>{
+    b.addEventListener("click",()=>{
+      const prev = state[step.key];
+      state[step.key] = b.dataset.id;
+
+      // 앞 단계 선택을 바꾸면 뒤 단계 선택값은 안전하게 초기화
+      if(step.key==="job" && prev!==state.job){
+        state.pain=null;
+        state.output=null;
+      }
+      if(step.key==="pain" && prev!==state.pain){
+        state.output=null;
+      }
+
+      $("#qbody").querySelectorAll(".opt").forEach(x=>x.classList.remove("is-sel"));
+      b.classList.add("is-sel");
+      setTimeout(next, 230);
+    });
+  });
+}
+function next(){
+  if(state.step < STEPS.length-1){ state.step++; renderStep(); }
+  else { computeResult(); renderResult(); show("result"); }
+}
+function back(){
+  if(state.step>0){ state.step--; renderStep(); }
+  else { show("intro"); }
+}
+
+/* ───────── scoring ───────── */
+function computeResult(){
+  const painCat = selectedPainCat();
+
+  if(state.mode === "dedicated"){
+    const pool = APPS_DEDICATED.filter(a=>a.jobs.includes(state.job));
+    const scored = pool.map((a,i)=>{
+      const pm = painCat ? a.pains.includes(painCat) : false;
+      const om = a.outputs.includes(state.output);
+      const s = 8 + (pm?5:0) + (om?2:0); // 직군은 이미 전용 풀에서 1차 고정
+      const m = 1 + (pm?1:0) + (om?1:0);
+      return {a,i,s,m};
+    }).sort((x,y)=> y.s-x.s || y.m-x.m || x.a.diff-y.a.diff || x.i-y.i);
+    state.sorted = scored;
+    state.mainId = scored[0].a.id;
+    return;
+  }
+
+  const scored = APPS_LOOSE.map((a,i)=>{
+    const jm = a.jobs.includes(state.job);
+    const pm = painCat ? a.pains.includes(painCat) : false;
+    const om = a.outputs.includes(state.output);
+    const s = (jm?4:0)+(pm?4:0)+(om?2:0);
+    const m = (jm?1:0)+(pm?1:0)+(om?1:0);
+    return {a,i,s,m};
+  }).sort((x,y)=> y.s-x.s || y.m-x.m || x.a.diff-y.a.diff || x.i-y.i);
+  state.sorted = scored;
+  state.mainId = scored[0].a.id;
+}
+
+function stars(n){
+  let h=""; for(let i=1;i<=5;i++) h += i<=n ? "★" : `<span class="off">★</span>`;
+  return h;
+}
+function plainStars(n){ return "★".repeat(n) + "☆".repeat(5-n); }
+function chartRow(arr,id){ const o=arr.find(x=>x.id===id); return o?o.chart:"—"; }
+function painChart(){ const p=getPain(); return p ? p.chart : "—"; }
+function jobLabel(){ const o=JOBS.find(x=>x.id===state.job); return o?o.label:"—"; }
+
+function renderResult(){
+  const main = currentApps().find(a=>a.id===state.mainId);
+  const alts = state.sorted.filter(o=>o.a.id!==state.mainId).slice(0,3);
+  const no = rxNumber();
+  const meta = modeMeta();
+
+  const feat = main.feat.map((f,i)=>`<li><span class="n mono">${i+1}.</span><span>${f}</span></li>`).join("");
+  const altChips = alts.map(o=>`<button class="alt" data-id="${o.a.id}">${o.a.em} ${o.a.name}</button>`).join("");
+
+  $("#rbody").innerHTML = `
+    <div class="slip">
+      <div class="clinic mono"><span>${meta.clinic}</span><span>처방 <b>No.${no}</b></span></div>
+
+      <div class="chart mono">
+        <span class="k">환자</span><span class="v">당신 · ${jobLabel()}</span>
+        <span class="k">증상</span><span class="v">${painChart()}</span>
+        <span class="k">희망 결과</span><span class="v">${chartRow(OUTPUTS,state.output)}</span>
+      </div>
+
+      <div class="rxline">
+        <span class="rxsym">℞</span>
+        <div class="appname"><span class="em">${icon(main.em)}</span>${main.name}</div>
+      </div>
+      <p class="apptype">${main.type}</p>
+
+      <div class="block-h mono">용법 · 용량 — 핵심 기능</div>
+      <ul class="feat">${feat}</ul>
+
+      <div class="stars">
+        <span class="s">${stars(main.diff)}</span>
+        <span class="d mono">HTML 난이도 · ${DIFF_LABEL[main.diff]}</span>
+      </div>
+
+      <div class="compound">
+        <div class="block-h mono">조제 안내 — AI에게 이렇게 시켜보세요</div>
+        <div class="code mono"><button class="copy" id="copyPrompt">프롬프트 복사</button><span class="q">“</span>${main.prompt}<span class="q">”</span></div>
+      </div>
+
+      <div class="stamp"><div><div class="t1">℞</div><div class="t2">처방완료</div></div></div>
+    </div>
+
+    <div class="alts">
+      <div class="lbl mono">이것도 잘 맞아요 — 눌러서 처방 바꾸기</div>
+      <div class="alt-row">${altChips}</div>
+    </div>`;
+
+  $("#copyPrompt").addEventListener("click", e=>{
+    copyText(main.prompt, e.currentTarget, "복사됨 ✓");
+  });
+  $("#rbody").querySelectorAll(".alt").forEach(b=>{
+    b.addEventListener("click", ()=>{ state.mainId=b.dataset.id; renderResult(); window.scrollTo({top:0,behavior:"smooth"}); });
+  });
+}
+
+/* ───────── clipboard (with WKWebView fallback) ───────── */
+function copyText(text, btn, doneLabel){
+  const done = ()=>{ if(btn){ const t=btn.textContent; btn.textContent=doneLabel||"복사됨"; btn.classList.add("done");
+    setTimeout(()=>{ btn.textContent=t; btn.classList.remove("done"); },1400);} };
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(done).catch(()=>fallback(text,done));
+  } else fallback(text,done);
+}
+function fallback(text, done){
+  const ta=document.createElement("textarea");
+  ta.value=text; ta.style.position="fixed"; ta.style.top="-9999px";
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta); done();
+}
+
+/* ───────── controls ───────── */
+document.querySelectorAll(".mode-option").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    state.mode = btn.dataset.mode === "dedicated" ? "dedicated" : "loose";
+    state.step = 0;
+    state.job = null;
+    state.pain = null;
+    state.output = null;
+    state.sorted = [];
+    state.mainId = null;
+    updateModeUI();
+  });
+});
+updateModeUI();
+
+$("#startBtn").addEventListener("click", ()=>{ state.step=0; state.job=null; state.pain=null; state.output=null; state.sorted=[]; state.mainId=null; renderStep(); show("quiz"); });
+$("#backBtn").addEventListener("click", back);
+$("#restartBtn").addEventListener("click", ()=>{ const mode=state.mode; state={mode,step:0,job:null,pain:null,output:null,sorted:[],mainId:null}; updateModeUI(); show("intro"); });
+$("#shareBtn").addEventListener("click", e=>{
+  const main = currentApps().find(a=>a.id===state.mainId);
+  const txt = `내 AI 미니앱 처방: ${main.name}
+HTML 난이도 ${plainStars(main.diff)}
+— 직군별 AI 미니앱 처방전 ${modeMeta().share}`;
+  copyText(txt, e.currentTarget, "복사됨 ✓ 스레드 ㄱㄱ");
+});
+</script>
+</body>
+</html>
